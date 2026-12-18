@@ -1,6 +1,8 @@
-import { Router, Request, Response } from 'express';
-import { SUPPORTED_COUNTRIES, CountryCode } from '../data/countries';
-import { ALL_MARKETPLACE_SEED, PAYMENT_GATEWAYS_SEED } from '../data/marketplaceSeed';
+import { Router } from 'express';
+import type { Request, Response } from 'express';
+import { SUPPORTED_COUNTRIES } from '../data/countries.ts';
+import type { CountryCode } from '../data/countries.ts';
+import { ALL_MARKETPLACE_SEED, PAYMENT_GATEWAYS_SEED } from '../data/marketplaceSeed.ts';
 
 export const marketplaceRouter = Router();
 

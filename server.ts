@@ -2,8 +2,8 @@ import express from 'express';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
-import { adminRouter } from './src/server/adminRoutes';
-import { marketplaceRouter } from './src/server/marketplaceRoutes';
+import { adminRouter } from './src/server/adminRoutes.ts';
+import { marketplaceRouter } from './src/server/marketplaceRoutes.ts';
 
 dotenv.config();
 

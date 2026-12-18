@@ -1,7 +1,8 @@
-import { Router, Request, Response } from 'express';
+import { Router } from 'express';
+import type { Request, Response } from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
-import { runSeoAudit } from '../lib/seoAuditEngine';
+import { runSeoAudit } from '../lib/seoAuditEngine.ts';
 
 export const adminRouter = Router();
 

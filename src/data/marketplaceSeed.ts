@@ -1,5 +1,5 @@
-import { CountryCode } from './countries';
-import { CountryOffer, MarketplaceItem, PaymentGatewayConfig } from './marketplaceTypes';
+import type { CountryCode } from './countries.ts';
+import type { CountryOffer, MarketplaceItem, PaymentGatewayConfig } from './marketplaceTypes.ts';
 
 const ALL_COUNTRIES: CountryCode[] = ['BD', 'PK', 'AE', 'QA', 'SA'];
 const CURRENCY_MAP: Record<CountryCode, 'BDT' | 'PKR' | 'AED' | 'QAR' | 'SAR'> = {

@@ -1,4 +1,4 @@
-import { CountryCode } from './countries';
+import type { CountryCode } from './countries.ts';
 
 export type MarketplaceItemType = 'ai_tool' | 'ott_provider' | 'digital_product';
 
