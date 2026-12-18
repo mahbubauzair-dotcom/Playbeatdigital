@@ -1,8 +1,14 @@
-export type ToolCategory = 'PDF Tools' | 'Image Tools' | 'Utility Tools';
+export type ToolCategory =
+  | 'PDF Tools'
+  | 'Image Tools'
+  | 'Office & Business'
+  | 'Utility Tools'
+  | 'Developer Tools';
 
 export type ToolSlug =
   | 'merge-pdf'
   | 'compress-pdf'
+  | 'split-pdf'
   | 'compress-image'
   | 'jpg-to-pdf'
   | 'passport-photo-maker'
@@ -10,7 +16,16 @@ export type ToolSlug =
   | 'age-calculator'
   | 'word-counter'
   | 'resize-image'
-  | 'urdu-keyboard';
+  | 'urdu-keyboard'
+  | 'invoice-generator'
+  | 'percentage-calculator'
+  | 'password-generator'
+  | 'unit-converter'
+  | 'currency-converter'
+  | 'json-formatter'
+  | 'base64-tool'
+  | 'uuid-generator'
+  | 'text-diff';
 
 export interface ToolFAQ {
   question: string;
@@ -686,6 +701,336 @@ export const TOOLS_REGISTRY: ToolDefinition[] = [
         'Toggle off "Phonetic Mapping" if you want to insert an English word, email address, or reference number inside your Urdu paragraph.',
         'Use the Spacebar between words and the Urdu full stop (`۔`, mapped to `.`) at the end of sentences.',
         'Download your text as a `.txt` file before closing the browser tab, because entered text is never stored on a server or in localStorage.'
+      ]
+    }
+  },
+  {
+    slug: 'split-pdf',
+    name: 'Split PDF',
+    shortDescription: 'Extract specific pages or page ranges from a PDF locally in your browser.',
+    category: 'PDF Tools',
+    iconName: 'Scissors',
+    searchAliases: ['split PDF', 'extract PDF pages', 'separate PDF pages', 'cut PDF pages', 'remove pages from PDF'],
+    targetKeyword: 'split PDF online free',
+    title: 'Split PDF Online Free – Extract Pages in Browser',
+    metaDescription: 'Split PDF files and extract custom page ranges like 1-3, 5 locally in your browser without uploading documents.',
+    h1: 'Split PDF & Extract Pages Online',
+    intro: 'Pull out exact pages or page ranges from large PDF packets for job applications, contracts, or study notes—100% locally in your browser.',
+    acceptsFiles: true,
+    acceptedFormatsLabel: 'Single PDF file (.pdf)',
+    limitsSummary: 'Max 50 MB per PDF.',
+    relatedTools: ['merge-pdf', 'compress-pdf', 'jpg-to-pdf'],
+    faqs: [
+      { question: 'Are my PDF pages uploaded to a server?', answer: 'No. Page extraction runs locally in browser memory using pdf-lib.' },
+      { question: 'How do I format page ranges?', answer: 'Use commas and hyphens such as "1-3, 5, 8-10" to build a new PDF containing only those pages.' }
+    ],
+    guide: {
+      heading: 'How to Split a PDF into Specific Pages',
+      paragraphs: [
+        'When an upload slot only needs page 2 of a bank statement or pages 1–3 of a degree packet, splitting locally avoids sending sensitive documents to third-party servers.',
+        'Select your PDF, enter the page numbers or ranges you need, and download the freshly generated PDF immediately.'
+      ],
+      steps: [
+        'Select your PDF file (up to 50 MB).',
+        'Type the page numbers or ranges you want (e.g., 1-3, 5).',
+        'Click "Extract Selected Pages" and download your new PDF.'
+      ],
+      tipsAndMistakes: [
+        'Double-check the extracted PDF page order before uploading to official portals.',
+        'Password-protected PDFs must be unlocked first before splitting.'
+      ]
+    }
+  },
+  {
+    slug: 'invoice-generator',
+    name: 'Invoice Generator',
+    shortDescription: 'Create clean downloadable PDF invoices in any global currency with tax/VAT calculation.',
+    category: 'Office & Business',
+    iconName: 'Receipt',
+    searchAliases: ['free invoice generator', 'PDF invoice maker', 'freelance invoice', 'billing template PDF', 'VAT invoice'],
+    targetKeyword: 'free invoice generator PDF',
+    title: 'Free Invoice Generator – Global Currency PDF Invoices',
+    metaDescription: 'Build professional PDF invoices locally in your browser with multi-currency support, line items, and tax/VAT totals.',
+    h1: 'Free PDF Invoice Generator',
+    intro: 'Create crisp A4 PDF invoices for freelance projects and small businesses in over 100 global currencies—no account or server upload required.',
+    acceptsFiles: false,
+    relatedTools: ['currency-converter', 'percentage-calculator', 'merge-pdf'],
+    faqs: [
+      { question: 'Does PlayBeat store my client details or invoice amounts?', answer: 'Never. Everything stays in your browser tab and renders directly to a downloadable PDF.' },
+      { question: 'Which currencies are supported?', answer: 'You can pick any ISO 4217 currency from our global marketplace list.' }
+    ],
+    guide: {
+      heading: 'Generating Clean Client Invoices Privately',
+      paragraphs: [
+        'Freelancers and agencies working internationally frequently invoice clients in USD, EUR, GBP, AED, CAD, or local currencies. This tool lets you build itemized bills with optional tax percentages and export a print-ready A4 PDF.',
+        'Your entered business details, client emails, and prices stay strictly inside your browser.'
+      ],
+      steps: [
+        'Enter your business details and client billing info.',
+        'Pick your invoice number, currency, issue date, and due date.',
+        'Add itemized services, adjust Tax/VAT if applicable, and click "Download Invoice PDF".'
+      ],
+      tipsAndMistakes: [
+        'Verify your tax rate and invoice numbering rules for your jurisdiction before sending.',
+        'Keep a local copy of downloaded PDFs for your accounting records.'
+      ]
+    }
+  },
+  {
+    slug: 'percentage-calculator',
+    name: 'Percentage Calculator',
+    shortDescription: 'Calculate X% of Y, ratios, discounts, and percentage increase or decrease instantly.',
+    category: 'Office & Business',
+    iconName: 'Percent',
+    searchAliases: ['percentage calculator', 'percent change', 'discount calculator', 'mark percentage calculator', 'grade percentage'],
+    targetKeyword: 'percentage calculator online',
+    title: 'Percentage Calculator – Percent Of, Change & Ratios',
+    metaDescription: 'Fast online percentage calculator for X% of Y, ratio percentages, and percentage increase or decrease.',
+    h1: 'Percentage Calculator',
+    intro: 'Compute percentages, exam scores, tax amounts, discounts, and percentage changes accurately in one clean interface.',
+    acceptsFiles: false,
+    relatedTools: ['unit-converter', 'currency-converter', 'age-calculator'],
+    faqs: [
+      { question: 'How is percentage increase calculated?', answer: 'Percentage change equals ((New Value - Original Value) / |Original Value|) × 100.' }
+    ],
+    guide: {
+      heading: 'Common Percentage Calculations Explained',
+      paragraphs: [
+        'From verifying exam scores and freelance discounts to checking year-over-year revenue changes, percentages appear in everyday work and shopping.',
+        'All three calculation modes update live as you type and handle division-by-zero cleanly.'
+      ],
+      steps: [
+        'Choose the calculation block you need (X% of Y, ratio, or % change).',
+        'Type your numbers to read the instant result.'
+      ],
+      tipsAndMistakes: [
+        'Always verify which figure is the original baseline when computing percentage increase or decrease.'
+      ]
+    }
+  },
+  {
+    slug: 'password-generator',
+    name: 'Password Generator',
+    shortDescription: 'Generate cryptographically strong random passwords with live entropy estimates locally.',
+    category: 'Utility Tools',
+    iconName: 'KeyRound',
+    searchAliases: ['password generator', 'strong password', 'random password maker', 'secure password', 'entropy password'],
+    targetKeyword: 'strong password generator',
+    title: 'Strong Password Generator – Secure Browser Randomizer',
+    metaDescription: 'Generate cryptographically secure random passwords locally using Web Crypto API. Never saved or transmitted.',
+    h1: 'Strong Password Generator',
+    intro: 'Create unique, high-entropy passwords for gaming accounts, banking, and email using your browser’s cryptographic random generator.',
+    acceptsFiles: false,
+    relatedTools: ['uuid-generator', 'base64-tool', 'qr-code-generator'],
+    faqs: [
+      { question: 'Are generated passwords sent over the internet?', answer: 'No. Generation uses crypto.getRandomValues locally inside your browser.' },
+      { question: 'What password length is recommended?', answer: 'Use 16+ characters combining uppercase, lowercase, digits, and symbols for strong protection.' }
+    ],
+    guide: {
+      heading: 'How to Build Unbreakable Account Passwords',
+      paragraphs: [
+        'Reusing passwords across gaming stores, email, and social accounts exposes every account after a single breach. Unique random passwords paired with a password manager eliminate that risk.',
+        'PlayBeat Digital computes real bit entropy so you can immediately verify strength before copying.'
+      ],
+      steps: [
+        'Select your desired length (8–64 characters).',
+        'Toggle uppercase, lowercase, numbers, and symbols.',
+        'Copy the password directly into your password manager.'
+      ],
+      tipsAndMistakes: [
+        'Enable two-factor authentication (2FA) on every gaming and email account.',
+        'Never reuse the same password on two different services.'
+      ]
+    }
+  },
+  {
+    slug: 'unit-converter',
+    name: 'Unit Converter',
+    shortDescription: 'Convert length, weight, temperature, data size, area, and speed units accurately.',
+    category: 'Utility Tools',
+    iconName: 'Ruler',
+    searchAliases: ['unit converter', 'kg to lbs', 'km to miles', 'celsius to fahrenheit', 'MB to GB converter', 'meters to feet'],
+    targetKeyword: 'unit converter online',
+    title: 'Unit Converter – Length, Weight, Temp, Data & Area',
+    metaDescription: 'Instant online unit converter for metric and imperial length, weight, temperature, digital storage, area, and speed.',
+    h1: 'Unit Converter',
+    intro: 'Switch seamlessly between metric and imperial units for travel, cooking, engineering, real estate, and digital storage.',
+    acceptsFiles: false,
+    relatedTools: ['currency-converter', 'percentage-calculator', 'age-calculator'],
+    faqs: [
+      { question: 'Does Data Size use binary 1024-byte multiples?', answer: 'Yes. 1 KB = 1,024 bytes, 1 MB = 1,024 KB, matching standard OS file sizing.' }
+    ],
+    guide: {
+      heading: 'Fast Metric & Imperial Unit Conversions',
+      paragraphs: [
+        'Whether checking luggage limits in kg vs lb, comparing screen sizes in inches vs cm, or estimating file storage across KB/MB/GB, this converter uses exact standard conversion factors.'
+      ],
+      steps: [
+        'Pick a unit category tab (Length, Weight, Temperature, Data Size, Area, or Speed).',
+        'Choose your source and target units and enter your value.'
+      ],
+      tipsAndMistakes: [
+        'Double-check whether storage vendors quote decimal (1,000) or binary (1,024) megabytes.'
+      ]
+    }
+  },
+  {
+    slug: 'currency-converter',
+    name: 'Currency Converter',
+    shortDescription: 'Convert between global ISO 4217 currencies with clearly labeled estimate timestamps.',
+    category: 'Office & Business',
+    iconName: 'ArrowLeftRight',
+    searchAliases: ['currency converter', 'USD to EUR', 'USD to GBP', 'USD to INR', 'USD to BDT', 'USD to PKR', 'USD to AED', 'exchange rate'],
+    targetKeyword: 'global currency converter',
+    title: 'Global Currency Converter – 100+ ISO Currencies (Estimate)',
+    metaDescription: 'Convert between worldwide currencies using cached FX reference rates with transparent estimate timestamps.',
+    h1: 'Global Currency Converter',
+    intro: 'Quickly estimate conversions across major and regional ISO 4217 currencies worldwide. Rates are clearly labeled as display-only reference estimates.',
+    acceptsFiles: false,
+    relatedTools: ['invoice-generator', 'percentage-calculator', 'unit-converter'],
+    faqs: [
+      { question: 'Are these bank settlement or checkout rates?', answer: 'No. Displayed values are reference FX estimates only. Banks, cards, and storefronts apply their own spreads and fees.' }
+    ],
+    guide: {
+      heading: 'Understanding Reference Exchange Rates',
+      paragraphs: [
+        'PlayBeat Digital loads cached exchange rates relative to USD and falls back transparently to a dated reference snapshot if an external rate service is unreachable.',
+        'Always verify the final billing total on your bank or merchant checkout page.'
+      ],
+      steps: [
+        'Select your starting currency and target currency.',
+        'Enter an amount or click Swap to reverse the conversion.'
+      ],
+      tipsAndMistakes: [
+        'Card issuers often add 1–3% foreign transaction fees on international purchases.'
+      ]
+    }
+  },
+  {
+    slug: 'json-formatter',
+    name: 'JSON Formatter',
+    shortDescription: 'Validate, pretty-print, minify, and download JSON payloads directly in your browser.',
+    category: 'Developer Tools',
+    iconName: 'Braces',
+    searchAliases: ['JSON formatter', 'JSON validator', 'JSON beautifier', 'minify JSON', 'check JSON syntax'],
+    targetKeyword: 'JSON formatter validator online',
+    title: 'JSON Formatter & Validator – Beautify or Minify JSON',
+    metaDescription: 'Format, validate, minify, and download JSON locally in your browser with clear syntax error messages.',
+    h1: 'JSON Formatter & Validator',
+    intro: 'Paste API responses or configuration files to validate syntax, pretty-print with 2 or 4 spaces, or minify for production—zero data sent to servers.',
+    acceptsFiles: false,
+    relatedTools: ['base64-tool', 'text-diff', 'uuid-generator'],
+    faqs: [
+      { question: 'Is my API JSON payload sent anywhere?', answer: 'No. JSON parsing and formatting run 100% locally in your browser tab.' }
+    ],
+    guide: {
+      heading: 'Debugging API Payloads Safely',
+      paragraphs: [
+        'Pasting private API responses into unknown cloud formatters risks leaking tokens or customer records. Our browser-only validator keeps your data strictly local.'
+      ],
+      steps: [
+        'Paste raw JSON into the left editor.',
+        'Click "Format & Validate" or "Minify".',
+        'Copy the output or download it as a .json file.'
+      ],
+      tipsAndMistakes: [
+        'Remember standard JSON requires double quotes around property names and forbids trailing commas.'
+      ]
+    }
+  },
+  {
+    slug: 'base64-tool',
+    name: 'Base64 Encode / Decode',
+    shortDescription: 'Encode text to Base64 or decode Base64 strings safely with full UTF-8 support.',
+    category: 'Developer Tools',
+    iconName: 'Binary',
+    searchAliases: ['base64 encode', 'base64 decode', 'UTF-8 base64', 'text to base64', 'decode base64 string'],
+    targetKeyword: 'base64 encoder decoder online',
+    title: 'Base64 Encoder & Decoder – UTF-8 Safe Browser Tool',
+    metaDescription: 'Encode and decode Base64 strings with full Unicode and emoji UTF-8 safety directly in your browser.',
+    h1: 'Base64 Encoder & Decoder',
+    intro: 'Convert plain text—including international scripts and emoji—to and from Base64 locally without corrupting multibyte characters.',
+    acceptsFiles: false,
+    relatedTools: ['json-formatter', 'uuid-generator', 'password-generator'],
+    faqs: [
+      { question: 'Is Base64 encryption?', answer: 'No. Base64 is only an encoding format and can be decoded by anyone. Do not rely on it for security.' }
+    ],
+    guide: {
+      heading: 'Why UTF-8 Safe Base64 Matters',
+      paragraphs: [
+        'Standard browser btoa/atob functions throw errors on non-Latin characters or emoji. This tool uses TextEncoder and TextDecoder so Urdu, Arabic, Bangla, CJK, and emoji convert cleanly.'
+      ],
+      steps: [
+        'Paste plain text or Base64 data into the input box.',
+        'Click "Encode to Base64" or "Decode from Base64".',
+        'Copy the converted output.'
+      ],
+      tipsAndMistakes: [
+        'Never treat Base64 strings as encrypted secrets.'
+      ]
+    }
+  },
+  {
+    slug: 'uuid-generator',
+    name: 'UUID Generator',
+    shortDescription: 'Generate bulk random UUID v4 identifiers (1–50 at once) using Web Crypto API.',
+    category: 'Developer Tools',
+    iconName: 'Fingerprint',
+    searchAliases: ['UUID generator', 'GUID generator', 'UUID v4', 'bulk UUID', 'random ID generator'],
+    targetKeyword: 'UUID v4 generator online',
+    title: 'UUID v4 Generator – Bulk Random GUIDs in Browser',
+    metaDescription: 'Generate 1 to 50 cryptographically random UUID v4 identifiers with uppercase and hyphen-free options.',
+    h1: 'UUID v4 Generator',
+    intro: 'Produce unique random identifiers for databases, API tests, and mock fixtures locally with copy-all and .txt export.',
+    acceptsFiles: false,
+    relatedTools: ['password-generator', 'json-formatter', 'base64-tool'],
+    faqs: [
+      { question: 'Are these standard RFC 4122 UUID v4 strings?', answer: 'Yes. Generated via crypto.randomUUID() (with a secure crypto.getRandomValues fallback).' }
+    ],
+    guide: {
+      heading: 'Generating Unique Identifiers Locally',
+      paragraphs: [
+        'UUID v4 identifiers contain 122 bits of randomness, making collisions extraordinarily unlikely for distributed apps and database keys.'
+      ],
+      steps: [
+        'Choose how many UUIDs you need (1–50).',
+        'Optionally enable Uppercase or No Hyphens.',
+        'Copy all lines or download as a .txt file.'
+      ],
+      tipsAndMistakes: [
+        'Use bulk export when seeding test environments or importing spreadsheets.'
+      ]
+    }
+  },
+  {
+    slug: 'text-diff',
+    name: 'Text Diff Checker',
+    shortDescription: 'Compare two blocks of text or code line by line to highlight additions and removals.',
+    category: 'Developer Tools',
+    iconName: 'GitCompareArrows',
+    searchAliases: ['text diff checker', 'compare two texts', 'code diff online', 'difference finder', 'line diff'],
+    targetKeyword: 'text diff checker online',
+    title: 'Text Diff Checker – Compare Text & Code Line by Line',
+    metaDescription: 'Compare two drafts, configs, or code snippets locally in your browser with highlighted added and removed lines.',
+    h1: 'Text Diff Checker',
+    intro: 'Spot exact line-by-line additions and deletions between two documents, essays, or configuration files without uploading text anywhere.',
+    acceptsFiles: false,
+    relatedTools: ['word-counter', 'json-formatter', 'base64-tool'],
+    faqs: [
+      { question: 'Is my pasted text or source code uploaded?', answer: 'No. The diff runs locally in memory using a safe React text renderer.' }
+    ],
+    guide: {
+      heading: 'Comparing Drafts and Configs Quickly',
+      paragraphs: [
+        'When reviewing contract revisions, code patches, or essay edits, a live line diff immediately isolates what changed.'
+      ],
+      steps: [
+        'Paste the original version on the left.',
+        'Paste the modified version on the right.',
+        'Inspect highlighted green additions and red removals below.'
+      ],
+      tipsAndMistakes: [
+        'Keep whitespace consistent when comparing code or YAML configuration files.'
       ]
     }
   }

@@ -2,13 +2,29 @@ import { Router } from 'express';
 import type { Request, Response } from 'express';
 import { SUPPORTED_COUNTRIES } from '../data/countries.ts';
 import type { CountryCode } from '../data/countries.ts';
+import { GLOBAL_COUNTRIES, isValidIsoCountry } from '../data/globalCountries.ts';
+import {
+  GAMING_CATALOG,
+  GAMING_CATEGORIES,
+  GAMING_TRENDING_LIST,
+} from '../data/gamingCatalog.ts';
 import { ALL_MARKETPLACE_SEED, PAYMENT_GATEWAYS_SEED } from '../data/marketplaceSeed.ts';
+import {
+  FALLBACK_FX_RATES_USD,
+  FALLBACK_FX_SNAPSHOT,
+} from '../lib/currencyEngine.ts';
+import type { FxRateSnapshot } from '../lib/currencyEngine.ts';
 
 export const marketplaceRouter = Router();
 
 const VALID_COUNTRY_CODES = new Set<CountryCode>(['BD', 'PK', 'AE', 'QA', 'SA']);
-const VALID_ITEM_TYPES = new Set(['ai_tool', 'ott_provider', 'digital_product']);
+const VALID_ITEM_TYPES = new Set(['ai_tool', 'ott_provider', 'digital_product', 'gaming']);
 const VALID_LINK_KINDS = new Set(['affiliate', 'official', 'sponsored']);
+
+// 6-hour in-memory FX cache (display-only estimates; zero secrets)
+const FX_CACHE_TTL_MS = 1000 * 60 * 60 * 6;
+let cachedFxSnapshot: FxRateSnapshot = FALLBACK_FX_SNAPSHOT;
+let cachedFxFetchedAt = 0;
 
 // In-memory ring buffer strictly for development preview stats (zero PII)
 const recentClicks: {
@@ -22,7 +38,8 @@ const recentClicks: {
 
 /**
  * Optional IP-based country suggestion derived solely from reverse-proxy country headers
- * (e.g. x-vercel-ip-country / cf-ipcountry). Never calls third-party IP trackers or forces redirects.
+ * (e.g. x-vercel-ip-country / cf-ipcountry). Supports any valid ISO 3166-1 country code.
+ * Never calls third-party IP trackers or forces redirects.
  */
 marketplaceRouter.get('/geo-suggest', (req: Request, res: Response) => {
   const headerCountry = String(
@@ -32,9 +49,9 @@ marketplaceRouter.get('/geo-suggest', (req: Request, res: Response) => {
       ''
   )
     .trim()
-    .toUpperCase() as CountryCode;
+    .toUpperCase();
 
-  if (VALID_COUNTRY_CODES.has(headerCountry)) {
+  if (headerCountry && isValidIsoCountry(headerCountry)) {
     res.json({
       suggestedCountryCode: headerCountry,
       source: 'proxy-header',
@@ -45,6 +62,91 @@ marketplaceRouter.get('/geo-suggest', (req: Request, res: Response) => {
   res.json({
     suggestedCountryCode: null,
     source: 'unavailable',
+  });
+});
+
+/**
+ * Cached foreign exchange reference rates relative to USD for display-only estimates.
+ * Fetches open.er-api.com with a strict 5s timeout and falls back honestly to reference snapshot.
+ */
+marketplaceRouter.get('/fx-rates', async (_req: Request, res: Response) => {
+  const now = Date.now();
+  if (cachedFxFetchedAt > 0 && now - cachedFxFetchedAt < FX_CACHE_TTL_MS) {
+    res.json(cachedFxSnapshot);
+    return;
+  }
+
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 5000);
+    const upstream = await fetch('https://open.er-api.com/v6/latest/USD', {
+      signal: controller.signal,
+      headers: { Accept: 'application/json' },
+    });
+    clearTimeout(timer);
+
+    if (upstream.ok) {
+      const payload = (await upstream.json()) as {
+        result?: string;
+        rates?: Record<string, number>;
+        time_last_update_utc?: string;
+      };
+      if (payload && payload.result === 'success' && payload.rates && typeof payload.rates === 'object') {
+        const cleanRates: Record<string, number> = { ...FALLBACK_FX_RATES_USD, USD: 1 };
+        for (const [code, val] of Object.entries(payload.rates)) {
+          if (/^[A-Z]{3}$/.test(code) && typeof val === 'number' && Number.isFinite(val) && val > 0) {
+            cleanRates[code] = val;
+          }
+        }
+        const parsedTime = payload.time_last_update_utc
+          ? Date.parse(payload.time_last_update_utc)
+          : NaN;
+        cachedFxSnapshot = {
+          base: 'USD',
+          rates: cleanRates,
+          source: 'live-cached',
+          lastUpdated: Number.isFinite(parsedTime)
+            ? new Date(parsedTime).toISOString()
+            : new Date(now).toISOString(),
+        };
+        cachedFxFetchedAt = now;
+        res.json(cachedFxSnapshot);
+        return;
+      }
+    }
+  } catch {
+    // Fall through to honest reference snapshot
+  }
+
+  cachedFxSnapshot = FALLBACK_FX_SNAPSHOT;
+  cachedFxFetchedAt = now;
+  res.json(cachedFxSnapshot);
+});
+
+/**
+ * Public gaming catalog discovery endpoint (official links & editorial lists only).
+ */
+marketplaceRouter.get('/gaming/catalog', (req: Request, res: Response) => {
+  const category = typeof req.query.category === 'string' ? req.query.category.trim() : '';
+  const platform = typeof req.query.platform === 'string' ? req.query.platform.trim() : '';
+
+  let items = GAMING_CATALOG;
+  if (category && category !== 'gaming') {
+    items = items.filter((item) => item.categoryRoutes.includes(category as never));
+  }
+  if (platform) {
+    items = items.filter((item) =>
+      item.platforms.some((p) => p.toLowerCase() === platform.toLowerCase())
+    );
+  }
+
+  res.json({
+    categories: GAMING_CATEGORIES,
+    count: items.length,
+    items,
+    trending: GAMING_TRENDING_LIST,
+    disclaimer:
+      'Official discovery links and editorial picks only. No fabricated sales figures, CD-key stock, or fake ratings.',
   });
 });
 
@@ -68,6 +170,7 @@ marketplaceRouter.get('/catalog', (req: Request, res: Response) => {
   }
 
   res.json({
+    globalMarketCount: GLOBAL_COUNTRIES.length,
     markets: SUPPORTED_COUNTRIES.map((c) => ({
       code: c.code,
       slug: c.slug,
@@ -115,7 +218,7 @@ marketplaceRouter.post('/click', (req: Request, res: Response) => {
   if (
     !itemSlug ||
     !VALID_ITEM_TYPES.has(itemType) ||
-    !VALID_COUNTRY_CODES.has(countryCode as CountryCode) ||
+    !isValidIsoCountry(countryCode) ||
     !VALID_LINK_KINDS.has(linkKind)
   ) {
     res.status(400).json({ error: 'Invalid click event payload.' });

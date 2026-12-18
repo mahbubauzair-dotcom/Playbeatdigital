@@ -14,6 +14,17 @@ interface OttSubscriptionsPageProps {
   onNavigate: (href: string, e?: React.MouseEvent<HTMLAnchorElement>) => void;
 }
 
+const SUBSCRIPTION_SECTORS = [
+  'All Subscriptions',
+  'Video Streaming',
+  'Music',
+  'Entertainment',
+  'Productivity',
+  'Cloud Storage',
+  'Creative Software',
+  'Gaming Memberships',
+];
+
 const OTT_CATEGORY_FILTERS = [
   'All',
   'Movies',
@@ -28,11 +39,12 @@ const OTT_CATEGORY_FILTERS = [
 ];
 
 export const OttSubscriptionsPage: React.FC<OttSubscriptionsPageProps> = ({ onNavigate }) => {
-  const { country, countryCode, setCountryCode, allCountries } = useCountry();
+  const { country, countryCode, setCountryCode, allCountries, globalCountry } = useCountry();
   const [items, setItems] = useState<MarketplaceItem[]>(OTT_PROVIDERS_SEED);
+  const [selectedSector, setSelectedSector] = useState('All Subscriptions');
   const [selectedGenre, setSelectedGenre] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
-  const [onlySelectedCountry, setOnlySelectedCountry] = useState(true);
+  const [onlySelectedCountry, setOnlySelectedCountry] = useState(false);
   const [selectedItem, setSelectedItem] = useState<MarketplaceItem | null>(null);
 
   useEffect(() => {
@@ -93,10 +105,10 @@ export const OttSubscriptionsPage: React.FC<OttSubscriptionsPageProps> = ({ onNa
       >
         <div className="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-center space-y-4">
           <div className="text-xs font-semibold text-amber-300">
-            Official OTT Discovery · {country.flag} {country.name} ({country.currencyCode})
+            Official Digital Subscriptions &amp; OTT · {globalCountry.flag} {globalCountry.name} ({globalCountry.currencyCode})
           </div>
           <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight text-balance">
-            Compare official streaming services available in {country.name}.
+            Compare official streaming and digital subscriptions worldwide.
           </h1>
           <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-xl">
             Every link directs you to an official streaming provider. We never host, mirror, or stream copyrighted content, and we never sell shared or unauthorized accounts.
@@ -161,6 +173,41 @@ export const OttSubscriptionsPage: React.FC<OttSubscriptionsPageProps> = ({ onNa
               </span>
             </div>
           </div>
+
+          {/* Broad Digital Subscription Categories */}
+          <div className="flex flex-wrap gap-1.5 pb-3 border-b border-slate-100 dark:border-slate-800" role="tablist" aria-label="Filter by subscription category">
+            {SUBSCRIPTION_SECTORS.map((sector) => (
+              <button
+                key={sector}
+                type="button"
+                role="tab"
+                aria-selected={selectedSector === sector}
+                onClick={() => setSelectedSector(sector)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  selectedSector === sector
+                    ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                }`}
+              >
+                {sector}
+              </button>
+            ))}
+          </div>
+
+          {selectedSector === 'Gaming Memberships' && (
+            <div className="rounded-xl bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-900 p-3.5 flex items-center justify-between gap-3 text-xs">
+              <span className="text-slate-700 dark:text-slate-200">
+                Looking for Xbox Game Pass, PlayStation Plus, or Nintendo Switch Online?
+              </span>
+              <a
+                href="/gaming/subscriptions/"
+                onClick={(e) => onNavigate('/gaming/subscriptions/', e)}
+                className="font-semibold text-indigo-600 dark:text-indigo-300 hover:underline whitespace-nowrap"
+              >
+                Open Gaming Subscriptions &rarr;
+              </a>
+            </div>
+          )}
 
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter OTT platforms by content category">
             {OTT_CATEGORY_FILTERS.map((genre) => (

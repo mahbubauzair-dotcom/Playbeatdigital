@@ -21,6 +21,9 @@ const AI_CATEGORY_TABS = [
   'AI Image Generation',
   'AI Video',
   'AI Voice',
+  'AI Coding',
+  'AI Design',
+  'AI Business',
   'AI Productivity',
 ];
 
@@ -38,7 +41,7 @@ const AI_FILTER_TAGS = [
 ];
 
 export const AiToolsPage: React.FC<AiToolsPageProps> = ({ onNavigate }) => {
-  const { country, countryCode } = useCountry();
+  const { globalCountry, countryCode } = useCountry();
   const [items, setItems] = useState<MarketplaceItem[]>(AI_TOOLS_SEED);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All Categories');
@@ -95,8 +98,8 @@ export const AiToolsPage: React.FC<AiToolsPageProps> = ({ onNavigate }) => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-10">
       <SeoSchema
-        title="AI Tools Directory – Chatbots, Image, Video, Voice & Research | PlayBeat Digital"
-        description="Explore official AI chatbots, research assistants, image and video generators, voice platforms, and productivity tools with country context for BD, PK, UAE, QA, and SA."
+        title="AI Tools Directory – Chatbots, Coding, Design, Image, Video & Voice | PlayBeat Digital"
+        description="Explore official AI chatbots, research assistants, coding agents, image, video, voice, design, and business productivity tools worldwide."
         canonicalPath="/ai-tools/"
         breadcrumbs={[{ label: 'AI Tools', href: '/ai-tools/' }]}
       />
@@ -112,7 +115,7 @@ export const AiToolsPage: React.FC<AiToolsPageProps> = ({ onNavigate }) => {
       >
         <div className="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-center space-y-4">
           <div className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">
-            AI Tools Directory · {country.flag} {country.name} ({country.currencyCode})
+            AI Tools Directory · {globalCountry.flag} {globalCountry.name} ({globalCountry.currencyCode})
           </div>
           <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight text-balance">
             Discover official AI tools for writing, research, image, video, and voice.

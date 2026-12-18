@@ -150,6 +150,17 @@ async function runBrowserE2E() {
       '/ai-tools/',
       '/ott-subscriptions/',
       '/digital-products/',
+      '/gaming/',
+      '/gaming/pc-games/',
+      '/gaming/playstation/',
+      '/gaming/xbox/',
+      '/gaming/nintendo/',
+      '/gaming/mobile-games/',
+      '/gaming/game-topups/',
+      '/gaming/gift-cards/',
+      '/gaming/subscriptions/',
+      '/gaming/dlc/',
+      '/gaming/accessories/',
       '/bangladesh/',
       '/pakistan/',
       '/uae/',
@@ -157,6 +168,7 @@ async function runBrowserE2E() {
       '/saudi-arabia/',
       '/merge-pdf/',
       '/compress-pdf/',
+      '/split-pdf/',
       '/compress-image/',
       '/jpg-to-pdf/',
       '/passport-photo-maker/',
@@ -165,6 +177,15 @@ async function runBrowserE2E() {
       '/word-counter/',
       '/resize-image/',
       '/urdu-keyboard/',
+      '/invoice-generator/',
+      '/percentage-calculator/',
+      '/password-generator/',
+      '/unit-converter/',
+      '/currency-converter/',
+      '/json-formatter/',
+      '/base64-tool/',
+      '/uuid-generator/',
+      '/text-diff/',
       '/blog/',
       '/blog/reduce-photo-to-50kb-online-application/',
       '/about/',
@@ -200,7 +221,7 @@ async function runBrowserE2E() {
     const mailtoCount = await page.locator('a[href^="mailto:admin@playbeatdigital.store"]').count();
     assert.ok(mailtoCount >= 1, '/contact/ must have an active mailto link');
 
-    console.log('✓ [Browser Check 1] All 31 exported routes loaded directly with 200 OK, Vercel CSP headers, and 1 H1 each; /launch-report/ removed (404); /contact/ shows verified email');
+    console.log('✓ [Browser Check 1] All 52 exported routes loaded directly with 200 OK, Vercel CSP headers, and 1 H1 each; /launch-report/ removed (404); /contact/ shows verified email');
 
     // -------------------------------------------------------------------------
     // 2. Mobile Layouts (360px & 390px), Ad Slot Collapse & Keyboard Navigation
@@ -209,11 +230,13 @@ async function runBrowserE2E() {
       await page.setViewportSize({ width, height: 800 });
       for (const route of [
         '/',
+        '/gaming/',
+        '/gaming/game-topups/',
         '/ai-tools/',
         '/ott-subscriptions/',
         '/digital-products/',
-        '/bangladesh/',
-        '/uae/',
+        '/invoice-generator/',
+        '/json-formatter/',
         '/compress-image/',
         '/merge-pdf/',
         '/urdu-keyboard/',
@@ -627,21 +650,43 @@ async function runBrowserE2E() {
     assert.equal(sitemapRes.status(), 200);
     const sitemapText = await sitemapRes.text();
     const locUrls = sitemapText.match(/<loc>(.*?)<\/loc>/g)?.map((l) => l.replace(/<\/?loc>/g, '')) || [];
-    assert.equal(locUrls.length, 31, 'sitemap.xml must contain all 31 canonical URLs');
-    console.log('✓ [Sitemap & Search Console] Verified /sitemap_index.xml and all 31 canonical routes in /sitemap.xml');
+    assert.equal(locUrls.length, 52, 'sitemap.xml must contain all 52 canonical URLs');
+    console.log('✓ [Sitemap & Search Console] Verified /sitemap_index.xml and all 52 canonical routes in /sitemap.xml');
 
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle' });
     const navText = await page.locator('header nav[aria-label="Primary navigation"]').innerText();
-    for (const label of ['Home', 'Free Tools', 'AI Tools', 'OTT Subscriptions', 'Digital Products', 'Guides', 'About', 'Contact']) {
+    for (const label of ['Gaming', 'Tools', 'AI Tools', 'Subscriptions', 'Digital Products', 'Guides', 'About', 'Contact']) {
       assert.ok(navText.includes(label), `Header navigation must include "${label}"`);
     }
-    const homeText = await page.locator('main').innerText();
-    assert.ok(homeText.includes('AI Tools, Official OTT & Digital Products'), 'Homepage must show Marketplace showcase');
+
+    // Problem Search Bar intent test
+    const heroSearch = page.getByLabel('Global problem solver search');
+    await heroSearch.fill('reduce my pdf to 200kb');
+    await page.getByRole('option', { name: /Compress PDF/i }).first().waitFor({ state: 'visible' });
+
+    // Global 196-country searchable selector switching to Germany (EUR)
     await page.getByRole('button', { name: /Select country/i }).first().click();
-    await page.getByRole('option', { name: /United Arab Emirates/i }).click();
-    const savedCountry = await page.evaluate(() => window.localStorage.getItem('playbeat_preferred_country'));
-    assert.equal(savedCountry, 'AE', 'CountrySelector must persist selected country code to localStorage');
+    await page.getByLabel('Search country or currency').fill('Germany');
+    await page.getByRole('option', { name: /Germany/i }).click();
+    const savedGlobalCountry = await page.evaluate(() => window.localStorage.getItem('playbeat_global_country_v1'));
+    assert.equal(savedGlobalCountry, 'DE', 'CountrySelector must persist DE in playbeat_global_country_v1');
+
+    // Gaming hub + interactive Top-Up selector
+    await page.goto(`${baseUrl}/gaming/game-topups/`, { waitUntil: 'networkidle' });
+    await page.getByRole('button', { name: /PUBG Mobile UC/i }).click();
+    await page.getByRole('button', { name: /325 UC/i }).click();
+    assert.ok((await page.locator('main').innerText()).includes('325 UC'));
+
+    // Sample new client-side tools
+    await page.goto(`${baseUrl}/password-generator/`, { waitUntil: 'networkidle' });
+    await page.getByRole('button', { name: /Regenerate/i }).click();
+    assert.ok((await page.locator('main').innerText()).includes('bits entropy'));
+
+    await page.goto(`${baseUrl}/json-formatter/`, { waitUntil: 'networkidle' });
+    await page.getByRole('button', { name: /Format & Validate/i }).click();
+    const formattedVal = await page.getByLabel('Formatted JSON output').inputValue();
+    assert.ok(formattedVal.includes('"PlayBeat Digital"'));
 
     await page.goto(`${baseUrl}/ai-tools/`, { waitUntil: 'networkidle' });
     await page.getByRole('button', { name: /Compare/i }).click();
@@ -654,7 +699,7 @@ async function runBrowserE2E() {
     await page.goto(`${baseUrl}/digital-products/`, { waitUntil: 'networkidle' });
     const dpText = await page.locator('main').innerText();
     assert.ok(dpText.includes('Payment Gateway Readiness') && dpText.includes('no fake checkout buttons'));
-    console.log('✓ [Marketplace Flows] Verified 8-item header nav, homepage showcase, CountrySelector, AI compare table, OTT Bangladesh filter & Digital Products notice');
+    console.log('✓ [Global Marketplace Flows] Verified 8-item global nav, problem search, 196-country EUR switch, Gaming Top-Up selector, new tools, AI compare table, OTT & Digital Products');
 
     // -------------------------------------------------------------------------
     // 16. Verify Zero Unexpected Network Leakage, Zero CSP Violations & Zero Page Errors

@@ -11,11 +11,13 @@ import { ToolLayout } from './components/ToolLayout';
 import { CountryProvider } from './context/CountryContext';
 import { getBlogArticleBySlug } from './data/blogRegistry';
 import { COUNTRY_BY_SLUG, CountrySlug } from './data/countries';
+import { getGamingCategoryByPath } from './data/gamingCatalog';
 import { TOOL_BY_SLUG, ToolSlug } from './data/toolsRegistry';
 import { AiToolsPage } from './pages/AiToolsPage';
 import { BlogArticlePage, BlogIndexPage } from './pages/BlogPages';
 import { CountryLandingPage } from './pages/CountryLandingPage';
 import { DigitalProductsPage } from './pages/DigitalProductsPage';
+import { GamingPage } from './pages/GamingPage';
 import { HomePage } from './pages/HomePage';
 import { OttSubscriptionsPage } from './pages/OttSubscriptionsPage';
 import {
@@ -77,6 +79,50 @@ const UrduKeyboardTool = lazy(() =>
     default: m.UrduKeyboardTool,
   }))
 );
+const SplitPdfTool = lazy(() =>
+  import('./tools/SplitPdfTool').then((m) => ({ default: m.SplitPdfTool }))
+);
+const InvoiceGeneratorTool = lazy(() =>
+  import('./tools/InvoiceGeneratorTool').then((m) => ({
+    default: m.InvoiceGeneratorTool,
+  }))
+);
+const PercentageCalculatorTool = lazy(() =>
+  import('./tools/PercentageCalculatorTool').then((m) => ({
+    default: m.PercentageCalculatorTool,
+  }))
+);
+const PasswordGeneratorTool = lazy(() =>
+  import('./tools/PasswordGeneratorTool').then((m) => ({
+    default: m.PasswordGeneratorTool,
+  }))
+);
+const UnitConverterTool = lazy(() =>
+  import('./tools/UnitConverterTool').then((m) => ({
+    default: m.UnitConverterTool,
+  }))
+);
+const CurrencyConverterTool = lazy(() =>
+  import('./tools/CurrencyConverterTool').then((m) => ({
+    default: m.CurrencyConverterTool,
+  }))
+);
+const JsonFormatterTool = lazy(() =>
+  import('./tools/JsonFormatterTool').then((m) => ({
+    default: m.JsonFormatterTool,
+  }))
+);
+const Base64Tool = lazy(() =>
+  import('./tools/Base64Tool').then((m) => ({ default: m.Base64Tool }))
+);
+const UuidGeneratorTool = lazy(() =>
+  import('./tools/UuidGeneratorTool').then((m) => ({
+    default: m.UuidGeneratorTool,
+  }))
+);
+const TextDiffTool = lazy(() =>
+  import('./tools/TextDiffTool').then((m) => ({ default: m.TextDiffTool }))
+);
 const AdminPage = lazy(() =>
   import('./admin/AdminPage').then((m) => ({ default: m.AdminPage }))
 );
@@ -109,6 +155,26 @@ function renderToolWorkspace(slug: ToolSlug) {
       return <ResizeImageTool />;
     case 'urdu-keyboard':
       return <UrduKeyboardTool />;
+    case 'split-pdf':
+      return <SplitPdfTool />;
+    case 'invoice-generator':
+      return <InvoiceGeneratorTool />;
+    case 'percentage-calculator':
+      return <PercentageCalculatorTool />;
+    case 'password-generator':
+      return <PasswordGeneratorTool />;
+    case 'unit-converter':
+      return <UnitConverterTool />;
+    case 'currency-converter':
+      return <CurrencyConverterTool />;
+    case 'json-formatter':
+      return <JsonFormatterTool />;
+    case 'base64-tool':
+      return <Base64Tool />;
+    case 'uuid-generator':
+      return <UuidGeneratorTool />;
+    case 'text-diff':
+      return <TextDiffTool />;
   }
 }
 
@@ -186,6 +252,15 @@ export default function App({ initialPath }: AppProps) {
     }
     if (currentPath === '/digital-products/') {
       return <DigitalProductsPage onNavigate={handleNavigate} />;
+    }
+
+    // Gaming Hub & 10 Category Sub-Routes
+    if (currentPath === '/gaming/' || currentPath.startsWith('/gaming/')) {
+      const gamingCat = getGamingCategoryByPath(currentPath);
+      if (gamingCat) {
+        return <GamingPage slug={gamingCat.slug} onNavigate={handleNavigate} />;
+      }
+      return <NotFoundPage onNavigate={handleNavigate} />;
     }
 
     // Country Landing Pages

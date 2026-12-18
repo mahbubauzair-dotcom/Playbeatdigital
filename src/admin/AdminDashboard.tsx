@@ -18,6 +18,7 @@ import { AuditTab } from './tabs/AuditTab';
 import { AnalyticsTab } from './tabs/AnalyticsTab';
 import { PublishTab } from './tabs/PublishTab';
 import { MarketplaceTab } from './tabs/MarketplaceTab';
+import { GamingGlobalTab } from './tabs/GamingGlobalTab';
 
 import {
   LayoutDashboard,
@@ -34,6 +35,7 @@ import {
   X,
   Layers,
   Store,
+  Gamepad2,
 } from 'lucide-react';
 
 interface AdminDashboardProps {
@@ -88,6 +90,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ admin, onSignOut
 
   const navItems = [
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
+    { id: 'gaming-global', label: 'Gaming & Global', icon: Gamepad2 },
     { id: 'marketplace', label: 'Marketplace', icon: Store },
     { id: 'settings', label: 'Site Settings', icon: Sliders },
     { id: 'tools', label: 'Tool Content', icon: Wrench },
@@ -222,6 +225,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ admin, onSignOut
               onNavigateTab={setActiveTab}
             />
           )}
+
+          {activeTab === 'gaming-global' && <GamingGlobalTab />}
 
           {activeTab === 'marketplace' && <MarketplaceTab />}
 

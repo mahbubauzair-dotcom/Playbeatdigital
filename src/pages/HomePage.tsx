@@ -1,69 +1,98 @@
 import React, { useState } from 'react';
 import {
   ArrowRight,
+  ArrowUpRight,
+  BookOpen,
   CheckCircle2,
+  Gamepad2,
   Globe,
-  Search,
   ShieldCheck,
   Sparkles,
+  Wrench,
   Zap,
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { AdSlot } from '../components/AdSlot';
 import { FAQ } from '../components/FAQ';
+import { GlobalSearchBar } from '../components/GlobalSearchBar';
 import { SeoSchema } from '../components/SeoSchema';
 import { ThreeHeroScene } from '../components/ThreeHeroScene';
 import { ToolCard } from '../components/ToolCard';
 import { useCountry } from '../context/CountryContext';
-import { SUPPORTED_COUNTRIES } from '../data/countries';
+import { GAMING_CATALOG, GAMING_CATEGORIES, GAMING_TRENDING_LIST } from '../data/gamingCatalog';
 import { TOOLS_REGISTRY, ToolCategory } from '../data/toolsRegistry';
 
 interface HomePageProps {
   onNavigate: (href: string, e?: React.MouseEvent<HTMLAnchorElement>) => void;
 }
 
-const CATEGORIES: ('All' | ToolCategory)[] = [
+const TOOL_CATEGORIES: ('All' | ToolCategory)[] = [
   'All',
   'PDF Tools',
   'Image Tools',
+  'Office & Business',
   'Utility Tools',
+  'Developer Tools',
 ];
 
-const QUICK_SEARCH_ALIASES = [
-  'Photo to 50KB',
-  'PDF joiner',
-  'Passport picture',
-  'Date of birth calculator',
-  'Urdu typing',
+const GAMING_SPOTLIGHT_CARDS = [
+  {
+    href: '/gaming/pc-games/',
+    title: 'PC Games',
+    subtitle: 'Steam, Epic & Microsoft discovery',
+    image: '/assets/gaming/pc-showcase.jpg',
+    alt: 'Dark PC gaming battlestation with ultrawide monitor',
+  },
+  {
+    href: '/gaming/playstation/',
+    title: 'PlayStation & Xbox',
+    subtitle: 'Console titles & store checks',
+    image: '/assets/gaming/console-showcase.jpg',
+    alt: 'Matte-black console controllers on obsidian pedestals',
+  },
+  {
+    href: '/gaming/game-topups/',
+    title: 'Mobile Top-Ups',
+    subtitle: 'Diamonds, UC & Robux compatibility',
+    image: '/assets/gaming/mobile-showcase.jpg',
+    alt: 'Floating smartphone surrounded by glowing digital prism crystals',
+  },
+  {
+    href: '/gaming/accessories/',
+    title: 'Gaming Gear',
+    subtitle: 'Headsets, keyboards, mice & displays',
+    image: '/assets/gaming/accessories-showcase.jpg',
+    alt: 'Dark flat-lay of gaming headset, mechanical keyboard, and mouse',
+  },
 ];
 
 const MARKETPLACE_PILLARS = [
   {
     href: '/ai-tools/',
-    eyebrow: 'AI Tools Directory · 17 Listed Apps',
-    title: 'Chatbots, Image, Video, Voice & Research',
+    eyebrow: 'AI Tools Directory · 9 Categories',
+    title: 'Chatbots, Coding, Image, Video & Voice',
     description:
-      'Compare ChatGPT, Google Gemini, Claude, DeepSeek, Perplexity, NotebookLM, Runway, Kling, ElevenLabs, Canva, and more with honest availability and plan context.',
+      'Compare official AI assistants, research tools, creative studios, coding agents, and productivity platforms worldwide.',
     image: '/assets/marketplace/ai-tools-showcase.jpg',
     alt: 'Editorial showcase of AI productivity and creative studio tools',
     cta: 'Explore AI Tools',
   },
   {
     href: '/ott-subscriptions/',
-    eyebrow: 'OTT Discovery · 7 Regional & Global Providers',
-    title: 'Official Streaming Across South Asia & GCC',
+    eyebrow: 'Digital Subscriptions & OTT · 7 Sectors',
+    title: 'Video, Music, Cloud & Gaming Plans',
     description:
-      'Browse Netflix, Chorki, Bongo, Hoichoi, Tamasha, OSN+, and STARZPLAY with country-by-country licensing context and official subscription links only.',
+      'Discover official streaming services, creative software, cloud storage, and gaming memberships with country-aware licensing notes.',
     image: '/assets/marketplace/ott-cinema-showcase.jpg',
     alt: 'Modern home cinema showcase representing official OTT streaming discovery',
-    cta: 'Browse OTT Subscriptions',
+    cta: 'Browse Subscriptions',
   },
   {
     href: '/digital-products/',
-    eyebrow: 'Digital Products Store · 8 Categories',
-    title: 'CV Templates, Prompt Packs & Practical Guides',
+    eyebrow: 'Digital Products Store · Global Ready',
+    title: 'CV Templates, Prompt Packs & Guides',
     description:
-      'Student kits, cover letters, social templates, spreadsheets, and guides prepared for BDT, PKR, AED, QAR, and SAR markets with protected post-payment delivery.',
+      'Downloadable templates, spreadsheets, and guides with display-only FX currency estimates across worldwide markets.',
     image: '/assets/marketplace/digital-products-showcase.jpg',
     alt: 'Minimalist layout of digital templates, notebook, and creative tools',
     cta: 'View Digital Products',
@@ -72,596 +101,424 @@ const MARKETPLACE_PILLARS = [
 
 const HOMEPAGE_FAQS = [
   {
-    question: 'Are my photos and PDF documents uploaded to any server?',
+    question: 'Do PlayBeat Digital browser tools upload my files or data?',
     answer:
-      'No. Every file tool on PlayBeat Tools runs locally inside your web browser using HTML5 Canvas, PDF.js, and pdf-lib. Your personal photographs, transcripts, and identity documents never leave your device.',
+      'No. All 20 browser utilities—including PDF compression/splitting, image resizing, invoice PDF generation, password generation, JSON formatting, and Base64—run locally in your browser. Your files and text never leave your device.',
   },
   {
-    question: 'Do I need to create an account or pay to download files?',
+    question: 'Can visitors from any country use PlayBeat Digital?',
     answer:
-      'No. PlayBeat Tools is free to use with no signup, no watermarks, and no daily download quotas.',
+      'Yes. PlayBeat Digital is a worldwide marketplace supporting nearly 200 ISO countries and currencies. The neutral default is US / USD, and you can switch to your preferred country and currency anytime in the header.',
   },
   {
-    question: 'How does the multi-country marketplace handle pricing and OTT availability?',
+    question: 'Are currency conversions exact checkout prices?',
     answer:
-      'Select Bangladesh, Pakistan, UAE, Qatar, or Saudi Arabia in the header to view locally relevant context and currency labels. We never assume the same price or availability across countries, and unverified offers clearly link to the official provider checkout.',
+      'No. Non-USD converted figures are clearly labeled display-only estimates derived from cached exchange rates or a dated reference snapshot. Always confirm final billing on the official provider checkout.',
   },
   {
-    question: 'Does PlayBeat Digital host streams or sell shared OTT accounts?',
+    question: 'Does PlayBeat Digital sell unauthorized CD keys or fake discounts?',
     answer:
-      'Never. We only link to official streaming providers and authorized offers. We do not host copyrighted content, shared accounts, or VPN bypass instructions.',
+      'Never. We link to official storefronts, publisher portals, and verified affiliate partners only, with no fabricated stock counters, fake ratings, or charity totals.',
   },
 ];
 
+const CURATED_PICKS = GAMING_TRENDING_LIST.slice(0, 6)
+  .map((entry) => ({
+    entry,
+    item: GAMING_CATALOG.find((i) => i.id === entry.itemId),
+  }))
+  .filter((x): x is { entry: typeof x.entry; item: NonNullable<typeof x.item> } => Boolean(x.item));
+
 export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
-  const { country, setCountryCode } = useCountry();
-  const [searchQuery, setSearchQuery] = useState('');
+  const { globalCountry, fxSnapshot } = useCountry();
   const [selectedCategory, setSelectedCategory] = useState<'All' | ToolCategory>('All');
+  const [toolFilter, setToolFilter] = useState('');
 
   const filteredTools = TOOLS_REGISTRY.filter((tool) => {
-    const matchesCategory =
-      selectedCategory === 'All' || tool.category === selectedCategory;
-
-    if (!matchesCategory) return false;
-    if (!searchQuery.trim()) return true;
-
-    const q = searchQuery.trim().toLowerCase();
+    const matchesCat = selectedCategory === 'All' || tool.category === selectedCategory;
+    if (!matchesCat) return false;
+    const q = toolFilter.trim().toLowerCase();
+    if (!q) return true;
     return (
       tool.name.toLowerCase().includes(q) ||
       tool.category.toLowerCase().includes(q) ||
       tool.shortDescription.toLowerCase().includes(q) ||
-      tool.targetKeyword.toLowerCase().includes(q) ||
-      tool.searchAliases.some((alias) => alias.toLowerCase().includes(q))
+      tool.searchAliases.some((a) => a.toLowerCase().includes(q))
     );
   });
 
-  const handleClearFilters = () => {
-    setSearchQuery('');
-    setSelectedCategory('All');
-  };
-
-  const handle3DSelectCategory = (cat: 'All' | ToolCategory) => {
-    setSelectedCategory(cat);
-    const directorySection = document.getElementById('tools-directory');
-    if (directorySection) {
-      directorySection.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
-
   return (
-    <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-12">
+    <div className="space-y-0">
       <SeoSchema
-        title="PlayBeat Tools – Free Online PDF, Photo & Form Utilities"
-        description="Free browser-based tools to compress photos to 50KB, resize passport pictures, merge and reduce PDFs, calculate age, count words, make QR codes and type Urdu."
+        title="PlayBeat Digital – Global Gaming Hub, 20 Free Browser Tools & AI Marketplace"
+        description="Worldwide digital marketplace combining PC, console & mobile gaming discovery, 20 private browser utilities, AI tools directory, official subscriptions, and digital templates."
         canonicalPath="/"
         isHomepage
       />
 
-      {/* Subtle Background Glowing Ambient Spheres */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-        <div className="absolute -top-10 left-1/4 w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-indigo-500/10 dark:bg-indigo-600/15 blur-3xl" />
-        <div className="absolute top-40 -right-10 w-64 h-64 sm:w-80 sm:h-80 rounded-full bg-purple-500/10 dark:bg-purple-600/15 blur-3xl" />
-      </div>
+      {/* SECTION 1–2: Cinematic Dark 3D Global Hero + Problem-Solver Search */}
+      <section className="relative bg-[#090D16] text-white overflow-hidden border-b border-slate-800/80">
+        <div
+          className="absolute inset-0 opacity-30 pointer-events-none bg-[radial-gradient(circle_at_15%_20%,rgba(56,189,248,0.28),transparent_42%),radial-gradient(circle_at_85%_30%,rgba(139,92,246,0.32),transparent_46%)]"
+          aria-hidden="true"
+        />
 
-      {/* 1. Modern 3D Animated Hero Section */}
-      <motion.section
-        initial={{ opacity: 0, scale: 0.94, rotateX: 12 }}
-        animate={{ opacity: 1, scale: 1, rotateX: 0 }}
-        transition={{
-          duration: 0.75,
-          ease: [0.16, 1, 0.3, 1],
-        }}
-        style={{
-          transformPerspective: 1200,
-          transformStyle: 'preserve-3d',
-        }}
-        className="relative rounded-3xl bg-gradient-to-b from-white/95 via-white/80 to-slate-50/90 dark:from-slate-900/95 dark:via-slate-900/80 dark:to-slate-950/90 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800/80 p-6 sm:p-8 md:p-10 shadow-2xl shadow-indigo-500/5 dark:shadow-indigo-950/20 overflow-hidden"
-      >
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          {/* Left Column: Headline, Brand Promise & CTAs */}
-          <div className="lg:col-span-6 space-y-4">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-50 dark:bg-indigo-950/80 border border-indigo-200/60 dark:border-indigo-800/60 text-xs font-semibold text-indigo-700 dark:text-indigo-300 shadow-2xs">
-              <Sparkles
-                className="w-3.5 h-3.5 text-indigo-500"
-                aria-hidden="true"
-              />
-              <span>
-                {country.flag} {country.name} ({country.currencyCode}) · Free Tools &amp; Digital Discovery
-              </span>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
-              <span>Everyday tools. Simple, fast and free.</span>
-              <span aria-hidden="true">·</span>
-              <span className="text-slate-600 dark:text-slate-300">No signup</span>
-              <span aria-hidden="true">·</span>
-              <span className="text-slate-600 dark:text-slate-300">Files stay on your device</span>
-            </div>
-
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.15] text-balance">
-              Free tools &amp; <br className="hidden sm:inline" />
-              <span className="bg-gradient-to-r from-indigo-600 via-purple-600 to-sky-500 dark:from-indigo-400 dark:via-purple-300 dark:to-sky-400 bg-clip-text text-transparent">
-                digital discovery.
-              </span>
-            </h1>
-
-            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-xl">
-              Use 10 instant browser-based PDF and photo utilities with zero uploads—or discover AI tools, official OTT streaming platforms, and digital templates tailored for BD, PK, UAE, QA, and SA.
-            </p>
-
-            <div className="pt-2 flex flex-wrap items-center gap-3">
-              <a
-                href="#tools-directory"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-indigo-600 via-indigo-700 to-purple-600 hover:from-indigo-500 hover:to-purple-500 transition-all shadow-lg shadow-indigo-600/25 hover:shadow-indigo-600/35 hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 cursor-pointer"
-              >
-                <span>Explore 10 Free Tools</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </a>
-
-              <a
-                href="/ai-tools/"
-                onClick={(e) => onNavigate('/ai-tools/', e)}
-                className="inline-flex items-center gap-1.5 px-4 py-3 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 bg-slate-100/90 dark:bg-slate-800/90 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer"
-              >
-                <span>AI Tools Directory</span>
-              </a>
-
-              <a
-                href="/ott-subscriptions/"
-                onClick={(e) => onNavigate('/ott-subscriptions/', e)}
-                className="inline-flex items-center gap-1.5 px-4 py-3 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 bg-slate-100/90 dark:bg-slate-800/90 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer"
-              >
-                <span>OTT Subscriptions</span>
-              </a>
-            </div>
-
-            <div className="pt-1 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-slate-600 dark:text-slate-400">
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-                <span>No signup needed</span>
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
-                <span>Files stay on your device</span>
-              </span>
-            </div>
-          </div>
-
-          {/* Right Column: Interactive 3D Three.js Hero Scene */}
-          <div className="lg:col-span-6 relative">
-            <ThreeHeroScene onSelectCategory={handle3DSelectCategory} />
-          </div>
-        </div>
-      </motion.section>
-
-      {/* 2. Unified Multi-Country Marketplace Discovery Showcase */}
-      <section aria-labelledby="marketplace-heading" className="space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-          <div>
-            <div className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">
-              PlayBeat Digital Ecosystem · {country.flag} {country.name} ({country.currencyCode})
-            </div>
-            <h2
-              id="marketplace-heading"
-              className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight mt-0.5"
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-14 lg:py-16 relative z-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+              className="lg:col-span-7 space-y-6"
             >
-              AI Tools, Official OTT &amp; Digital Products
-            </h2>
-          </div>
-          <a
-            href={`/${country.slug}/`}
-            onClick={(e) => onNavigate(`/${country.slug}/`, e)}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline whitespace-nowrap shrink-0"
-          >
-            <span>Open {country.name} Edition</span>
-            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-          </a>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {MARKETPLACE_PILLARS.map((pillar, idx) => (
-            <motion.a
-              key={pillar.href}
-              href={pillar.href}
-              onClick={(e) => onNavigate(pillar.href, e)}
-              initial={{ opacity: 0, scale: 0.96, rotateX: 8 }}
-              whileInView={{ opacity: 1, scale: 1, rotateX: 0 }}
-              viewport={{ once: true, margin: '-20px' }}
-              transition={{ duration: 0.5, delay: idx * 0.06, ease: [0.16, 1, 0.3, 1] }}
-              style={{ transformPerspective: 1000 }}
-              className="group rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/60 dark:hover:border-indigo-500/60 overflow-hidden flex flex-col justify-between shadow-sm hover:shadow-xl hover:shadow-slate-900/5 dark:hover:shadow-black/30 transition-all"
-            >
-              <div>
-                <div className="relative h-40 overflow-hidden bg-slate-100 dark:bg-slate-800">
-                  <img
-                    src={pillar.image}
-                    alt={pillar.alt}
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                </div>
-                <div className="p-5 space-y-2">
-                  <div className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">
-                    {pillar.eyebrow}
-                  </div>
-                  <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 leading-snug">
-                    {pillar.title}
-                  </h3>
-                  <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                    {pillar.description}
-                  </p>
-                </div>
+              <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-cyan-300">
+                <Globe className="w-4 h-4" aria-hidden="true" />
+                <span>Global Digital Marketplace</span>
+                <span className="text-slate-600" aria-hidden="true">·</span>
+                <span>
+                  {globalCountry.flag} {globalCountry.name} ({globalCountry.currencyCode})
+                </span>
+                <span className="text-slate-600" aria-hidden="true">·</span>
+                <span>196 Markets</span>
               </div>
-              <div className="px-5 pb-5">
-                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400 group-hover:translate-x-0.5 transition-transform">
-                  <span>{pillar.cta}</span>
-                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+
+              <h1 className="text-4xl sm:text-5xl lg:text-[3.4rem] font-extrabold tracking-tight leading-[1.08] text-balance">
+                Play globally.{' '}
+                <span className="bg-gradient-to-r from-cyan-300 via-sky-400 to-violet-400 bg-clip-text text-transparent">
+                  Solve anything instantly.
+                </span>
+              </h1>
+
+              <p className="text-sm sm:text-base text-slate-300 max-w-2xl leading-relaxed">
+                Your unified hub for PC, console &amp; mobile gaming discovery, 20 private zero-upload browser tools, official AI directories, digital subscriptions, and templates — built for visitors everywhere.
+              </p>
+
+              {/* Prominent Problem-Solving Search */}
+              <div className="pt-1">
+                <GlobalSearchBar onNavigate={onNavigate} variant="hero-dark" />
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <a
+                  href="/gaming/"
+                  onClick={(e) => onNavigate('/gaming/', e)}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-950 bg-gradient-to-r from-cyan-400 to-sky-400 hover:from-cyan-300 hover:to-sky-300 transition-colors"
+                >
+                  <Gamepad2 className="w-4 h-4" aria-hidden="true" />
+                  <span>Explore Gaming Hub</span>
+                </a>
+                <a
+                  href="#tools-directory"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-slate-800/90 hover:bg-slate-700 border border-slate-700 transition-colors"
+                >
+                  <Wrench className="w-4 h-4 text-violet-300" aria-hidden="true" />
+                  <span>Use {TOOLS_REGISTRY.length} Free Tools</span>
+                </a>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-400 pt-1">
+                <span className="inline-flex items-center gap-1.5">
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
+                  Zero file uploads on tools
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-cyan-400" aria-hidden="true" />
+                  Official store links only
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Zap className="w-3.5 h-3.5 text-violet-400" aria-hidden="true" />
+                  No signup required
                 </span>
               </div>
-            </motion.a>
-          ))}
-        </div>
+            </motion.div>
 
-        {/* 5-Country Market Strip */}
-        <div className="rounded-2xl bg-slate-100/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5 text-xs text-slate-700 dark:text-slate-300">
-            <Globe className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" aria-hidden="true" />
-            <span>
-              <strong className="text-slate-900 dark:text-white">5 Regional Markets:</strong> Switch anytime to view local currencies and verified regional availability.
-            </span>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {SUPPORTED_COUNTRIES.map((c) => {
-              const active = c.code === country.code;
-              return (
-                <a
-                  key={c.code}
-                  href={`/${c.slug}/`}
-                  onClick={(e) => {
-                    setCountryCode(c.code);
-                    onNavigate(`/${c.slug}/`, e);
-                  }}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors whitespace-nowrap shrink-0 ${
-                    active
-                      ? 'bg-indigo-600 border-indigo-600 text-white'
-                      : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-indigo-500/60'
-                  }`}
-                >
-                  <span aria-hidden="true">{c.flag}</span>
-                  <span>{c.name}</span>
-                  <span className={active ? 'text-indigo-100' : 'text-slate-400'}>
-                    {c.currencyCode}
-                  </span>
-                </a>
-              );
-            })}
+            {/* Existing Interactive 3D Hero Scene Preserved */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+              className="lg:col-span-5"
+            >
+              <ThreeHeroScene onSelectCategory={(cat) => setSelectedCategory(cat as 'All' | ToolCategory)} />
+            </motion.div>
           </div>
         </div>
       </section>
 
-      {/* Top Ad Slot (collapsed by default) */}
-      <AdSlot id="ad-slot-top" />
-
-      {/* 3. Live Tool Search, Category Filters & All 10 3D Tilt Cards */}
-      <section id="tools-directory" aria-labelledby="directory-heading" className="space-y-6">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-indigo-500" />
-              <h2
-                id="directory-heading"
-                className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight"
-              >
-                All 10 Browser Utilities
+      {/* SECTION 3–5: Dark Cinematic Global Gaming Department + Trending + Top-Ups */}
+      <section className="bg-[#0B101D] text-white py-14 border-b border-slate-800/80">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-10">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div className="space-y-2">
+              <div className="text-xs font-semibold text-cyan-300">
+                Gaming Department · 11 Dedicated Routes
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+                PC, Console, Mobile, Top-Ups &amp; Gift Cards
               </h2>
             </div>
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
-              Your files are processed in your browser and never uploaded.
-            </p>
+            <a
+              href="/gaming/"
+              onClick={(e) => onNavigate('/gaming/', e)}
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-cyan-300 hover:text-cyan-200 whitespace-nowrap"
+            >
+              <span>Open Full Gaming Hub</span>
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </a>
           </div>
 
-          <div
-            role="group"
-            aria-label="Filter tools by category"
-            className="flex flex-wrap items-center gap-1.5 p-1.5 bg-slate-100/90 dark:bg-slate-800/90 backdrop-blur-md rounded-xl border border-slate-200/60 dark:border-slate-700/60 self-start shadow-inner"
-          >
-            {CATEGORIES.map((category) => (
-              <button
-                key={category}
-                type="button"
-                onClick={() => setSelectedCategory(category)}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
-                  selectedCategory === category
-                    ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm shadow-slate-900/5'
-                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-                }`}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {GAMING_SPOTLIGHT_CARDS.map((card) => (
+              <a
+                key={card.href}
+                href={card.href}
+                onClick={(e) => onNavigate(card.href, e)}
+                className="group relative h-60 rounded-2xl overflow-hidden border border-slate-800 hover:border-cyan-400/50 transition-colors flex flex-col justify-end p-5"
               >
-                {category}
-              </button>
+                <img
+                  src={card.image}
+                  alt={card.alt}
+                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#090D16] via-[#090D16]/45 to-transparent" />
+                <div className="relative z-10 space-y-1">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-lg font-bold text-white">{card.title}</h3>
+                    <ArrowUpRight className="w-4 h-4 text-cyan-300 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </div>
+                  <p className="text-xs text-slate-300">{card.subtitle}</p>
+                </div>
+              </a>
             ))}
           </div>
-        </div>
 
-        {/* Live Search Input + Quick Alias Suggestions */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200/80 dark:border-slate-800/80 space-y-3.5 shadow-sm">
-          <div className="relative flex items-center">
-            <Search
-              className="w-4 h-4 text-slate-400 absolute left-4 pointer-events-none"
-              aria-hidden="true"
-            />
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by tool name, category, or task (e.g., Photo to 50KB, PDF joiner, Passport picture, Urdu typing)..."
-              aria-label="Search tools by name, category, or alias"
-              className="w-full pl-11 pr-24 py-3 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/70 dark:bg-slate-800/70 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-600 shadow-inner"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery('')}
-                className="absolute right-3.5 px-2 py-1 rounded-md text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 transition-colors cursor-pointer"
+          {/* Quick Category Strip */}
+          <div className="flex flex-wrap gap-2">
+            {GAMING_CATEGORIES.slice(1).map((cat) => (
+              <a
+                key={cat.slug}
+                href={cat.path}
+                onClick={(e) => onNavigate(cat.path, e)}
+                className="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 border border-slate-800 text-slate-300 hover:border-cyan-400/50 hover:text-cyan-200 transition-colors"
               >
-                Clear
-              </button>
-            )}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-            <span className="font-semibold text-slate-600 dark:text-slate-300">Quick suggestions:</span>
-            {QUICK_SEARCH_ALIASES.map((alias, idx) => (
-              <React.Fragment key={alias}>
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery(alias)}
-                  className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 text-slate-700 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors cursor-pointer"
-                >
-                  {alias}
-                </button>
-                {idx < QUICK_SEARCH_ALIASES.length - 1 && (
-                  <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">
-                    ·
-                  </span>
-                )}
-              </React.Fragment>
+                {cat.label}
+              </a>
             ))}
           </div>
-        </div>
 
-        {/* 3D Tilt Tool Cards Grid or Friendly Empty State */}
-        {filteredTools.length === 0 ? (
-          <div className="p-8 sm:p-12 rounded-2xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200 dark:border-slate-800 text-center space-y-3 shadow-sm">
-            <div className="text-base font-bold text-slate-900 dark:text-slate-100">
-              No tools matched &ldquo;{searchQuery}&rdquo; in {selectedCategory}
+          {/* Curated Picks (Explicitly Labeled Editorial — Zero Fake Stats) */}
+          <div className="rounded-3xl bg-[#0F1629] border border-slate-800 p-6 space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <div className="text-xs font-semibold text-violet-300">
+                  Editorial Curated Picks (Not live sales rankings)
+                </div>
+                <h3 className="text-lg sm:text-xl font-bold text-white mt-0.5">
+                  Featured Games &amp; Top-Ups Worldwide
+                </h3>
+              </div>
+              <a
+                href="/gaming/game-topups/"
+                onClick={(e) => onNavigate('/gaming/game-topups/', e)}
+                className="text-xs font-semibold text-cyan-300 hover:underline whitespace-nowrap"
+              >
+                Open Top-Up Compatibility Helper &rarr;
+              </a>
             </div>
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto">
-              Try searching for terms like &ldquo;50KB&rdquo;, &ldquo;PDF&rdquo;, &ldquo;Passport&rdquo;, &ldquo;Age&rdquo;, or &ldquo;Urdu&rdquo;, or reset the active filters below.
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              {CURATED_PICKS.map(({ entry, item }) => {
+                const destCat = item.categoryRoutes[1] || 'gaming';
+                const dest = destCat === 'gaming' ? '/gaming/' : `/gaming/${destCat}/`;
+                return (
+                  <a
+                    key={`${entry.platform}-${entry.itemId}`}
+                    href={dest}
+                    onClick={(e) => onNavigate(dest, e)}
+                    className="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-violet-400/50 transition-colors"
+                  >
+                    <div className="min-w-0">
+                      <div className="text-sm font-bold text-white truncate">{item.title}</div>
+                      <div className="text-[11px] text-slate-400 truncate">
+                        {entry.platform} · {entry.sourceLabel} · {entry.lastUpdated}
+                      </div>
+                    </div>
+                    <span className="text-xs font-semibold text-cyan-300 shrink-0">&rarr;</span>
+                  </a>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 6–7: Clean High-Contrast Everyday Instant Tools Center (All 20 Real Tools) */}
+      <section
+        id="tools-directory"
+        className="max-w-7xl mx-auto px-4 sm:px-6 py-14 space-y-8 scroll-mt-16"
+      >
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div className="space-y-2 max-w-2xl">
+            <div className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">
+              Instant Browser Tools · {TOOLS_REGISTRY.length} Real Client-Side Utilities
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+              Everyday Problem-Solving Tools — Zero Uploads
+            </h2>
+            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              PDF, image, office, invoicing, currency, utility, and developer tools that execute privately inside your browser memory. Every tool card links directly to a working utility.
             </p>
+          </div>
+
+          <input
+            type="search"
+            value={toolFilter}
+            onChange={(e) => setToolFilter(e.target.value)}
+            placeholder="Filter tools (e.g., split, invoice, JSON)..."
+            aria-label="Filter browser tools"
+            className="w-full md:w-72 px-3.5 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-600"
+          />
+        </div>
+
+        <div
+          role="tablist"
+          aria-label="Filter tools by category"
+          className="flex flex-wrap gap-1.5 p-1 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl w-fit"
+        >
+          {TOOL_CATEGORIES.map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              role="tab"
+              aria-selected={selectedCategory === cat}
+              onClick={() => setSelectedCategory(cat)}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                selectedCategory === cat
+                  ? 'bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-300 shadow-xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              }`}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+
+        {filteredTools.length === 0 ? (
+          <div className="p-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-center text-sm text-slate-600 dark:text-slate-400">
+            No tools matched &ldquo;{toolFilter}&rdquo;.{' '}
             <button
               type="button"
-              onClick={handleClearFilters}
-              className="mt-2 px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 transition-colors shadow-sm cursor-pointer"
+              onClick={() => {
+                setToolFilter('');
+                setSelectedCategory('All');
+              }}
+              className="text-indigo-600 dark:text-indigo-400 font-semibold underline cursor-pointer"
             >
-              Clear Search &amp; Show All 10 Tools
+              Reset filters
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {filteredTools.map((tool, idx) => (
-              <ToolCard key={tool.slug} tool={tool} index={idx} onNavigate={onNavigate} />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {filteredTools.map((tool) => (
+              <ToolCard key={tool.slug} tool={tool} onNavigate={onNavigate} />
             ))}
           </div>
         )}
       </section>
 
-      {/* 4. "Get your form files ready" Workflow Section */}
-      <section
-        aria-labelledby="form-files-ready-heading"
-        className="rounded-2xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200/80 dark:border-slate-800/80 p-6 sm:p-8 shadow-sm"
-      >
-        <div className="flex items-center gap-2 mb-2">
-          <Zap className="w-4 h-4 text-amber-500" />
-          <h2
-            id="form-files-ready-heading"
-            className="text-xl font-bold text-slate-900 dark:text-slate-100 tracking-tight"
-          >
-            Get your form files ready
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
+        <AdSlot id="ad-slot-mid" />
+      </div>
+
+      {/* SECTION 8–10: AI Tools, Digital Subscriptions & Digital Products */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-6">
+        <div className="space-y-1">
+          <div className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5">
+            <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Global Digital Ecosystem</span>
+          </div>
+          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+            AI Directory, Subscriptions &amp; Digital Products
           </h2>
         </div>
-        <p className="text-sm text-slate-600 dark:text-slate-300 max-w-2xl leading-relaxed">
-          Submitting an online admission, scholarship, or job application in Bangladesh, Pakistan, India, or the GCC? Follow these direct links to prepare every required attachment and field in minutes:
-        </p>
 
-        <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="space-y-2.5">
-            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-              1. Candidate Photos &amp; Signatures
-            </h3>
-            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              Crop your portrait to 35×45 mm or 2×2 inches at 300 DPI, resize dimensions, and compress to 20KB or 50KB JPEG limits:
-            </p>
-            <ul className="space-y-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
-              <li>
-                <a
-                  href="/passport-photo-maker/"
-                  onClick={(e) => onNavigate('/passport-photo-maker/', e)}
-                  className="hover:underline inline-flex items-center gap-1"
-                >
-                  <span>Passport Photo Maker (35×45mm, 2×2 &amp; Print Sheet)</span>
-                  <span aria-hidden="true">&rarr;</span>
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/compress-image/"
-                  onClick={(e) => onNavigate('/compress-image/', e)}
-                  className="hover:underline inline-flex items-center gap-1"
-                >
-                  <span>Compress Image to 50KB or 20KB</span>
-                  <span aria-hidden="true">&rarr;</span>
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/resize-image/"
-                  onClick={(e) => onNavigate('/resize-image/', e)}
-                  className="hover:underline inline-flex items-center gap-1"
-                >
-                  <span>Resize Image by Pixels, Percentage or KB</span>
-                  <span aria-hidden="true">&rarr;</span>
-                </a>
-              </li>
-            </ul>
-          </div>
-
-          <div className="space-y-2.5">
-            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-              2. Transcripts, Certificates &amp; PDFs
-            </h3>
-            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              Turn phone photos of degrees and ID cards into PDFs, combine multiple mark sheets, and shrink scanned PDF sizes:
-            </p>
-            <ul className="space-y-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
-              <li>
-                <a
-                  href="/jpg-to-pdf/"
-                  onClick={(e) => onNavigate('/jpg-to-pdf/', e)}
-                  className="hover:underline inline-flex items-center gap-1"
-                >
-                  <span>JPG to PDF Converter (A4, Letter &amp; Fit)</span>
-                  <span aria-hidden="true">&rarr;</span>
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/merge-pdf/"
-                  onClick={(e) => onNavigate('/merge-pdf/', e)}
-                  className="hover:underline inline-flex items-center gap-1"
-                >
-                  <span>Merge PDF Online Free</span>
-                  <span aria-hidden="true">&rarr;</span>
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/compress-pdf/"
-                  onClick={(e) => onNavigate('/compress-pdf/', e)}
-                  className="hover:underline inline-flex items-center gap-1"
-                >
-                  <span>Compress PDF to 100KB, 200KB or 500KB</span>
-                  <span aria-hidden="true">&rarr;</span>
-                </a>
-              </li>
-            </ul>
-          </div>
-
-          <div className="space-y-2.5">
-            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-              3. Form Details, Essays &amp; Urdu Fields
-            </h3>
-            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              Verify your exact cutoff age, check personal statement word counts, type Urdu fields, or generate CV QR codes:
-            </p>
-            <ul className="space-y-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
-              <li>
-                <a
-                  href="/age-calculator/"
-                  onClick={(e) => onNavigate('/age-calculator/', e)}
-                  className="hover:underline inline-flex items-center gap-1"
-                >
-                  <span>Age Calculator by Date of Birth</span>
-                  <span aria-hidden="true">&rarr;</span>
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/word-counter/"
-                  onClick={(e) => onNavigate('/word-counter/', e)}
-                  className="hover:underline inline-flex items-center gap-1"
-                >
-                  <span>Word &amp; Character Counter</span>
-                  <span aria-hidden="true">&rarr;</span>
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/qr-code-generator/"
-                  onClick={(e) => onNavigate('/qr-code-generator/', e)}
-                  className="hover:underline inline-flex items-center gap-1"
-                >
-                  <span>QR Code Generator (URL, Text, WiFi)</span>
-                  <span aria-hidden="true">&rarr;</span>
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/urdu-keyboard/"
-                  onClick={(e) => onNavigate('/urdu-keyboard/', e)}
-                  className="hover:underline inline-flex items-center gap-1"
-                >
-                  <span>Online Urdu Keyboard (Phonetic)</span>
-                  <span aria-hidden="true">&rarr;</span>
-                </a>
-              </li>
-            </ul>
-          </div>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {MARKETPLACE_PILLARS.map((pillar) => (
+            <a
+              key={pillar.href}
+              href={pillar.href}
+              onClick={(e) => onNavigate(pillar.href, e)}
+              className="group rounded-2xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/50 transition-colors flex flex-col"
+            >
+              <div className="h-44 overflow-hidden bg-slate-100 dark:bg-slate-800">
+                <img
+                  src={pillar.image}
+                  alt={pillar.alt}
+                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+              </div>
+              <div className="p-5 flex-1 flex flex-col space-y-2.5">
+                <div className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">
+                  {pillar.eyebrow}
+                </div>
+                <h3 className="text-lg font-bold text-slate-900 dark:text-white leading-snug">
+                  {pillar.title}
+                </h3>
+                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed flex-1">
+                  {pillar.description}
+                </p>
+                <div className="pt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
+                  <span>{pillar.cta}</span>
+                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </div>
+              </div>
+            </a>
+          ))}
         </div>
       </section>
 
-      {/* 5. "Why PlayBeat Digital?" Value Proposition */}
-      <section
-        aria-labelledby="why-heading"
-        className="rounded-2xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200/80 dark:border-slate-800/80 p-6 sm:p-8 space-y-4 shadow-sm"
-      >
-        <h2
-          id="why-heading"
-          className="text-xl font-bold text-slate-900 dark:text-slate-100 tracking-tight"
+      {/* SECTION 11–13: Guides, Global Currency & Trust Architecture */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-8 grid grid-cols-1 md:grid-cols-3 gap-5">
+        <a
+          href="/blog/"
+          onClick={(e) => onNavigate('/blog/', e)}
+          className="rounded-2xl p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/50 transition-colors space-y-2"
         >
-          Why PlayBeat Digital?
-        </h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
-          <div className="space-y-1.5">
-            <h3 className="font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-              <span className="w-6 h-6 rounded-lg bg-emerald-50 dark:bg-emerald-950/80 text-emerald-600 dark:text-emerald-400 inline-flex items-center justify-center text-xs">
-                01
-              </span>
-              <span>100% Client-Side Privacy</span>
-            </h3>
-            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              Files are processed entirely within your web browser using HTML5 Canvas, WebAssembly, and local JavaScript libraries. Your documents and photos are never uploaded to any remote server.
-            </p>
-          </div>
-          <div className="space-y-1.5">
-            <h3 className="font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-              <span className="w-6 h-6 rounded-lg bg-indigo-50 dark:bg-indigo-950/80 text-indigo-600 dark:text-indigo-400 inline-flex items-center justify-center text-xs">
-                02
-              </span>
-              <span>Fast &amp; Free With No Signup</span>
-            </h3>
-            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              No account creation, no email signups, no watermarks, and no hidden subscriptions for any of our 10 browser utilities. Open the tool you need and finish in seconds.
-            </p>
-          </div>
-          <div className="space-y-1.5">
-            <h3 className="font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-              <span className="w-6 h-6 rounded-lg bg-purple-50 dark:bg-purple-950/80 text-purple-600 dark:text-purple-400 inline-flex items-center justify-center text-xs">
-                03
-              </span>
-              <span>Honest Multi-Country Discovery</span>
-            </h3>
-            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              Explore AI apps, official streaming providers, and templates with transparent country context for Bangladesh, Pakistan, UAE, Qatar, and Saudi Arabia—no fake prices or unauthorized streams.
-            </p>
-          </div>
+          <BookOpen className="w-5 h-5 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
+          <h3 className="text-base font-bold text-slate-900 dark:text-white">
+            Practical Guides &amp; Tutorials
+          </h3>
+          <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+            Step-by-step articles for compressing photos, preparing passport prints, merging PDFs, and navigating official portals.
+          </p>
+        </a>
+
+        <div className="rounded-2xl p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
+          <Globe className="w-5 h-5 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
+          <h3 className="text-base font-bold text-slate-900 dark:text-white">
+            Global Market &amp; FX Transparency
+          </h3>
+          <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+            Viewing {globalCountry.flag} {globalCountry.name} ({globalCountry.currencyCode}). Non-USD prices use{' '}
+            {fxSnapshot.source === 'live-cached' ? 'cached live FX rates' : 'a dated reference FX snapshot'}{' '}
+            ({fxSnapshot.lastUpdated.slice(0, 10)}) as display-only estimates.
+          </p>
+        </div>
+
+        <div className="rounded-2xl p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
+          <ShieldCheck className="w-5 h-5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+          <h3 className="text-base font-bold text-slate-900 dark:text-white">
+            Honest Listings &amp; Zero Uploads
+          </h3>
+          <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+            Every browser tool runs locally. Marketplace listings link strictly to official stores with zero fake reviews, fake discounts, or fabricated stock.
+          </p>
         </div>
       </section>
 
-      {/* 6. Homepage FAQs */}
-      <FAQ items={HOMEPAGE_FAQS} title="Frequently Asked Questions" />
-
-      {/* Bottom Ad Slot (collapsed by default) */}
-      <AdSlot id="ad-slot-bottom" />
+      {/* SECTION 14: FAQ */}
+      <section className="max-w-4xl mx-auto px-4 sm:px-6 pt-8 pb-6">
+        <FAQ items={HOMEPAGE_FAQS} title="Frequently Asked Questions" />
+      </section>
     </div>
   );
 };

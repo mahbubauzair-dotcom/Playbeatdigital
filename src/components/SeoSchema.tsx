@@ -18,6 +18,14 @@ interface SeoSchemaProps {
     datePublished: string;
     dateModified: string;
   };
+  productData?: {
+    name: string;
+    description: string;
+    brand?: string;
+    category?: string;
+    price?: string;
+    priceCurrency?: string;
+  };
   isHomepage?: boolean;
 }
 
@@ -28,6 +36,7 @@ export const SeoSchema: React.FC<SeoSchemaProps> = ({
   breadcrumbs,
   webAppTool,
   articleData,
+  productData,
   isHomepage,
 }) => {
   const canonicalUrl = buildCanonicalUrl(canonicalPath);
@@ -147,6 +156,31 @@ export const SeoSchema: React.FC<SeoSchemaProps> = ({
         },
       },
     });
+  }
+
+  if (productData) {
+    const productObj: Record<string, unknown> = {
+      '@context': 'https://schema.org',
+      '@type': 'Product',
+      name: productData.name,
+      description: productData.description,
+      url: canonicalUrl,
+    };
+    if (productData.brand) {
+      productObj.brand = { '@type': 'Brand', name: productData.brand };
+    }
+    if (productData.category) {
+      productObj.category = productData.category;
+    }
+    if (productData.price && productData.priceCurrency) {
+      productObj.offers = {
+        '@type': 'Offer',
+        price: productData.price,
+        priceCurrency: productData.priceCurrency,
+        url: canonicalUrl,
+      };
+    }
+    schemas.push(productObj);
   }
 
   return (

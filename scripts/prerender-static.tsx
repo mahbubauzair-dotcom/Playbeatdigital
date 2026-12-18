@@ -6,6 +6,7 @@ import App from '../src/App';
 import { buildCanonicalUrl, siteConfig } from '../src/config/siteConfig';
 import { BLOG_ARTICLES } from '../src/data/blogRegistry';
 import { SUPPORTED_COUNTRIES } from '../src/data/countries';
+import { GAMING_CATEGORIES } from '../src/data/gamingCatalog';
 import { TOOLS_REGISTRY } from '../src/data/toolsRegistry';
 
 interface RouteMeta {
@@ -60,6 +61,16 @@ function buildRoutesList(): RouteMeta[] {
     },
   ];
 
+  for (const gcat of GAMING_CATEGORIES) {
+    routes.push({
+      routePath: gcat.path,
+      title: `${gcat.title} | PlayBeat Digital`,
+      description: gcat.description,
+      includeInSitemap: true,
+      lastmod: '2026-12-18',
+    });
+  }
+
   for (const country of SUPPORTED_COUNTRIES) {
     routes.push({
       routePath: `/${country.slug}/`,
@@ -71,12 +82,24 @@ function buildRoutesList(): RouteMeta[] {
   }
 
   for (const tool of TOOLS_REGISTRY) {
+    const isNewTool = [
+      'split-pdf',
+      'invoice-generator',
+      'percentage-calculator',
+      'password-generator',
+      'unit-converter',
+      'currency-converter',
+      'json-formatter',
+      'base64-tool',
+      'uuid-generator',
+      'text-diff',
+    ].includes(tool.slug);
     routes.push({
       routePath: `/${tool.slug}/`,
       title: tool.title,
       description: tool.metaDescription,
       includeInSitemap: true,
-      lastmod: '2026-11-01',
+      lastmod: isNewTool ? '2026-12-18' : '2026-11-01',
     });
   }
 
@@ -236,6 +259,20 @@ function injectRouteHtml(templateHtml: string, route: RouteMeta, appHtml: string
     );
   }
 
+  // Emit hreflang alternates on regional landing pages
+  const isRegional = SUPPORTED_COUNTRIES.some((c) => `/${c.slug}/` === route.routePath);
+  if (isRegional) {
+    const hreflangLinks = SUPPORTED_COUNTRIES.map(
+      (c) =>
+        `    <link rel="alternate" hreflang="en-${c.code}" href="${escapeHtml(buildCanonicalUrl(`/${c.slug}/`))}" />`
+    )
+      .concat(
+        `    <link rel="alternate" hreflang="x-default" href="${escapeHtml(buildCanonicalUrl('/'))}" />`
+      )
+      .join('\n');
+    html = html.replace('</head>', `${hreflangLinks}\n  </head>`);
+  }
+
   html = html.replace('<div id="root"></div>', `<div id="root">${appHtml}</div>`);
   return html;
 }
@@ -281,7 +318,7 @@ function main() {
   );
   fs.writeFileSync(path.join(distDir, '404.html'), notFoundHtml, 'utf-8');
 
-  // Generate sitemap.xml (all 31 canonical public indexable URLs with accurate lastmod)
+  // Generate sitemap.xml (all 52 canonical public indexable URLs with accurate lastmod)
   const sitemapUrls = routes
     .filter((r) => r.includeInSitemap)
     .map((r) => {

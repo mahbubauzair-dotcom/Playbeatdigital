@@ -11,7 +11,12 @@ interface FooterProps {
 export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenConsentModal }) => {
   const pdfTools = TOOLS_REGISTRY.filter((t) => t.category === 'PDF Tools');
   const imageTools = TOOLS_REGISTRY.filter((t) => t.category === 'Image Tools');
-  const utilityTools = TOOLS_REGISTRY.filter((t) => t.category === 'Utility Tools');
+  const otherTools = TOOLS_REGISTRY.filter(
+    (t) =>
+      t.category === 'Utility Tools' ||
+      t.category === 'Office & Business' ||
+      t.category === 'Developer Tools'
+  );
 
   return (
     <footer className="mt-16 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
@@ -44,16 +49,52 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenConsentModal }
               {siteConfig.brandPromise}
             </p>
             <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400 max-w-sm leading-relaxed">
-              {siteConfig.privacyNotice} Unified discovery for AI tools, official OTT platforms, digital templates, and 100% browser-based utilities across South Asia and the GCC.
+              {siteConfig.privacyNotice} Worldwide digital marketplace combining PC, console &amp; mobile gaming discovery, 20 instant browser tools, AI directories, official subscriptions, and digital templates.
             </p>
           </div>
 
-          {/* Column 2: Marketplace & Markets */}
+          {/* Column 2: Gaming & Marketplace */}
           <div>
             <h3 className="text-xs font-semibold text-slate-900 dark:text-slate-100 mb-3">
-              Marketplace
+              Gaming &amp; Marketplace
             </h3>
             <ul className="space-y-2 text-xs text-slate-600 dark:text-slate-400">
+              <li>
+                <a
+                  href="/gaming/"
+                  onClick={(e) => onNavigate('/gaming/', e)}
+                  className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors font-medium"
+                >
+                  Gaming Hub
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/gaming/pc-games/"
+                  onClick={(e) => onNavigate('/gaming/pc-games/', e)}
+                  className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+                >
+                  PC, Console &amp; Mobile
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/gaming/game-topups/"
+                  onClick={(e) => onNavigate('/gaming/game-topups/', e)}
+                  className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+                >
+                  Game Top-Ups
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/gaming/gift-cards/"
+                  onClick={(e) => onNavigate('/gaming/gift-cards/', e)}
+                  className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+                >
+                  Gift Cards
+                </a>
+              </li>
               <li>
                 <a
                   href="/ai-tools/"
@@ -69,7 +110,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenConsentModal }
                   onClick={(e) => onNavigate('/ott-subscriptions/', e)}
                   className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
                 >
-                  OTT Subscriptions
+                  Subscriptions &amp; OTT
                 </a>
               </li>
               <li>
@@ -82,7 +123,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenConsentModal }
                 </a>
               </li>
               <li className="pt-2 font-semibold text-slate-900 dark:text-slate-100">
-                Country Editions
+                Regional Editions
               </li>
               {SUPPORTED_COUNTRIES.map((c) => (
                 <li key={c.code}>
@@ -91,7 +132,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenConsentModal }
                     onClick={(e) => onNavigate(`/${c.slug}/`, e)}
                     className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
                   >
-                    {c.flag} {c.name} ({c.currencyCode})
+                    {c.flag} {c.name}
                   </a>
                 </li>
               ))}
@@ -124,7 +165,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenConsentModal }
               Utilities &amp; Guides
             </h3>
             <ul className="space-y-2 text-xs text-slate-600 dark:text-slate-400">
-              {utilityTools.map((tool) => (
+              {otherTools.map((tool) => (
                 <li key={tool.slug}>
                   <a
                     href={`/${tool.slug}/`}
@@ -267,7 +308,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenConsentModal }
 
         <div className="mt-8 pt-6 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
           <p>
-            &copy; {new Date().getFullYear()} {siteConfig.siteName} (playbeatdigital.store). Free browser utilities &amp; multi-country digital discovery.
+            &copy; {new Date().getFullYear()} {siteConfig.siteName} (playbeatdigital.store). Global gaming discovery, 20 free browser tools &amp; AI marketplace.
           </p>
           <div className="flex flex-wrap items-center gap-3">
             <a href="/sitemap_index.xml" className="hover:text-indigo-600 dark:hover:text-indigo-400">

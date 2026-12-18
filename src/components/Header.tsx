@@ -14,11 +14,11 @@ interface HeaderProps {
 }
 
 const MAIN_NAV_LINKS = [
-  { label: 'Home', href: '/', match: (p: string) => p === '/' },
-  { label: 'Free Tools', href: '/#tools-directory', match: () => false },
+  { label: 'Gaming', href: '/gaming/', match: (p: string) => p.startsWith('/gaming') },
+  { label: 'Tools', href: '/#tools-directory', match: () => false },
   { label: 'AI Tools', href: '/ai-tools/', match: (p: string) => p.startsWith('/ai-tools') },
   {
-    label: 'OTT Subscriptions',
+    label: 'Subscriptions',
     href: '/ott-subscriptions/',
     match: (p: string) => p.startsWith('/ott-subscriptions'),
   },
@@ -33,7 +33,7 @@ const MAIN_NAV_LINKS = [
 ];
 
 export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
-  const { country, suggestedCountry, acceptSuggestion, dismissSuggestion } = useCountry();
+  const { globalCountry, suggestedGlobalCountry, acceptSuggestion, dismissSuggestion } = useCountry();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [quickQuery, setQuickQuery] = useState('');
@@ -156,14 +156,14 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
         </div>
       </div>
 
-      {/* Optional Non-Intrusive IP Country Suggestion Strip */}
-      {suggestedCountry && (
+      {/* Optional Non-Intrusive Global IP/Browser Country Suggestion Strip */}
+      {suggestedGlobalCountry && (
         <div className="border-t border-indigo-200/70 dark:border-indigo-900/60 bg-indigo-50/90 dark:bg-indigo-950/60">
           <div className="max-w-7xl mx-auto px-4 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-700 dark:text-slate-200">
             <div className="flex items-center gap-2">
               <Globe className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" aria-hidden="true" />
               <span>
-                Browsing from <strong>{suggestedCountry.flag} {suggestedCountry.name}</strong>? Switch to view {suggestedCountry.currencyCode} context (current: {country.name}).
+                Browsing from <strong>{suggestedGlobalCountry.flag} {suggestedGlobalCountry.name}</strong>? Switch currency estimates to {suggestedGlobalCountry.currencyCode} (current: {globalCountry.code}).
               </span>
             </div>
             <div className="flex items-center gap-2 shrink-0">
@@ -172,14 +172,14 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
                 onClick={acceptSuggestion}
                 className="px-2.5 py-1 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white font-semibold cursor-pointer"
               >
-                Switch to {suggestedCountry.code}
+                Switch to {suggestedGlobalCountry.code}
               </button>
               <button
                 type="button"
                 onClick={dismissSuggestion}
                 className="px-2 py-1 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800 cursor-pointer"
               >
-                Keep {country.code}
+                Keep {globalCountry.code}
               </button>
             </div>
           </div>
@@ -352,7 +352,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
 
           <div className="pt-3 border-t border-slate-200 dark:border-slate-800">
             <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">
-              All 10 Free Browser Tools
+              All {TOOLS_REGISTRY.length} Free Browser Tools
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
               {TOOLS_REGISTRY.map((tool) => (
