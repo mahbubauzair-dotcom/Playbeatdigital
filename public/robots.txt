@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+
+Sitemap: https://playbeatdigital.store/sitemap_index.xml
+Sitemap: https://playbeatdigital.store/sitemap.xml

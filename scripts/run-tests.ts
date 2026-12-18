@@ -261,7 +261,229 @@ async function runAllTests() {
     console.log('✓ [Suite 6] Tool Registry (10 tools), vercel.json security headers, and docs integrity passed (43 assertions)');
   }
 
-  console.log(`\nAll 6 suites (${passedAssertions} total assertions) in PlayBeat Tools unit verification passed!`);
+  // 7. Admin Dashboard: Settings Store, Overrides, Contrast Math & SEO Audit Engine Tests
+  {
+    const {
+      AUTOMATIC_DEFAULTS,
+      computeEffective,
+      getContrastRatio,
+      validateSetting,
+    } = await import('../src/lib/settingsStore');
+
+    // Default vs Overrides resolution
+    assert.equal(AUTOMATIC_DEFAULTS.siteName, 'PlayBeat Tools');
+    assert.equal(AUTOMATIC_DEFAULTS.contactEmail, 'admin@playbeatdigital.store');
+    passedAssertions += 2;
+
+    // Empty override falls back to automatic default
+    const emptyOverrides = { siteName: '', contactEmail: '' };
+    const eff1 = computeEffective(emptyOverrides);
+    assert.equal(eff1.siteName, 'PlayBeat Tools');
+    assert.equal(eff1.contactEmail, 'admin@playbeatdigital.store');
+    passedAssertions += 2;
+
+    // Explicit manual override takes effect
+    const manualOverrides = { siteName: 'PlayBeat Pro Utilities', contactEmail: 'support@playbeatdigital.store' };
+    const eff2 = computeEffective(manualOverrides);
+    assert.equal(eff2.siteName, 'PlayBeat Pro Utilities');
+    assert.equal(eff2.contactEmail, 'support@playbeatdigital.store');
+    passedAssertions += 2;
+
+    // Explicit boolean override: "false" is preserved, not confused with unset
+    const boolOverrides = { advertisingEnabled: false };
+    const eff3 = computeEffective(boolOverrides);
+    assert.equal(eff3.advertisingEnabled, false);
+    passedAssertions += 1;
+
+    // Contrast ratio math: #4F46E5 on white
+    const indigoContrast = getContrastRatio('#4F46E5', '#ffffff');
+    assert.ok(indigoContrast >= 4.5, `Contrast ratio ${indigoContrast} must satisfy WCAG AA ≥ 4.5:1`);
+    passedAssertions += 1;
+
+    // Email validation
+    assert.equal(validateSetting('contactEmail', 'admin@playbeatdigital.store'), null);
+    assert.ok(validateSetting('contactEmail', 'invalid-email') !== null);
+    passedAssertions += 2;
+
+    // Technical SEO Audit Engine Tests
+    const { runSeoAudit } = await import('../src/lib/seoAuditEngine');
+    const sampleHtml = `<!doctype html>
+<html lang="en">
+  <head>
+    <title>PlayBeat Tools – Free Online PDF, Photo & Form Utilities</title>
+    <meta name="description" content="Free browser-based tools to compress photos to 50KB, resize passport pictures, merge and reduce PDFs, calculate age, count words, make QR codes and type Urdu." />
+    <link rel="canonical" href="https://playbeatdigital.store/" />
+    <meta property="og:title" content="PlayBeat Tools" />
+    <meta property="og:image" content="https://playbeatdigital.store/og-card.svg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"PlayBeat Tools"}</script>
+  </head>
+  <body>
+    <h1>PlayBeat Tools</h1>
+    <a href="/compress-image/">Compress Image</a>
+    <a href="/merge-pdf/">Merge PDF</a>
+    <a href="/compress-pdf/">Compress PDF</a>
+    <a href="/jpg-to-pdf/">JPG to PDF</a>
+    <a href="/passport-photo-maker/">Passport Photo</a>
+    <img src="/logo.png" alt="PlayBeat Tools" />
+  </body>
+</html>`;
+
+    const audit = runSeoAudit(sampleHtml, 'https://playbeatdigital.store/', 'Production (Live)');
+    assert.ok(audit.overallScore >= 90, `Audit score ${audit.overallScore} should be ≥ 90 for valid HTML`);
+    assert.equal(audit.auditCoveragePercent, 100);
+    assert.ok(audit.formulaDescription.includes('PlayBeat Tools technical SEO audit score — not a Google ranking score.'));
+    assert.equal(audit.findings.length, 13);
+    for (const f of audit.findings) {
+      assert.ok(['pass', 'warning', 'error', 'not_checked'].includes(f.status));
+      assert.ok(f.reason.length > 0);
+      assert.ok(f.recommendedFix.length > 0);
+      assert.ok(f.editorLink.startsWith('/admin/'));
+    }
+    passedAssertions += 18;
+
+    // Verify database migration file exists
+    const migrationFile = path.resolve(process.cwd(), 'supabase/migrations/20261102000000_create_admin_and_settings.sql');
+    assert.equal(fs.existsSync(migrationFile), true, 'Supabase migration SQL must exist');
+    const sqlContent = fs.readFileSync(migrationFile, 'utf-8');
+    assert.ok(sqlContent.includes('CREATE TABLE IF NOT EXISTS public.admin_users'));
+    assert.ok(sqlContent.includes('CREATE POLICY'));
+    assert.ok(sqlContent.includes('is_admin()'));
+    passedAssertions += 4;
+
+    console.log('✓ [Suite 7] Admin settings overrides, WCAG contrast math, SEO audit engine (13 checks), and database RLS migrations passed (32 assertions)');
+  }
+
+  // 8. XML Sitemap & Search Console Index Suite
+  {
+    const outDir = path.resolve(process.cwd(), 'out');
+    const publicDir = path.resolve(process.cwd(), 'public');
+
+    // Test sitemap_index.xml
+    const indexFile = fs.existsSync(path.join(outDir, 'sitemap_index.xml'))
+      ? path.join(outDir, 'sitemap_index.xml')
+      : path.join(publicDir, 'sitemap_index.xml');
+    assert.equal(fs.existsSync(indexFile), true, 'sitemap_index.xml must exist in build output');
+    const indexXml = fs.readFileSync(indexFile, 'utf-8');
+    assert.ok(indexXml.startsWith('<?xml version="1.0" encoding="UTF-8"?>'), 'sitemap_index.xml must have XML declaration');
+    assert.ok(indexXml.includes('<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'), 'sitemap_index.xml must declare sitemaps.org namespace');
+    assert.ok(indexXml.includes('<loc>https://playbeatdigital.store/sitemap.xml</loc>'), 'sitemap_index.xml must reference https://playbeatdigital.store/sitemap.xml');
+    assert.match(indexXml, /<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/, 'sitemap_index.xml must specify valid ISO lastmod');
+    passedAssertions += 5;
+
+    // Test sitemap.xml
+    const sitemapFile = fs.existsSync(path.join(outDir, 'sitemap.xml'))
+      ? path.join(outDir, 'sitemap.xml')
+      : path.join(publicDir, 'sitemap.xml');
+    assert.equal(fs.existsSync(sitemapFile), true, 'sitemap.xml must exist in build output');
+    const sitemapXml = fs.readFileSync(sitemapFile, 'utf-8');
+    assert.ok(sitemapXml.startsWith('<?xml version="1.0" encoding="UTF-8"?>'), 'sitemap.xml must have XML declaration');
+    assert.ok(sitemapXml.includes('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'), 'sitemap.xml must declare urlset namespace');
+
+    // Count URLs in sitemap
+    const locMatches = sitemapXml.match(/<loc>(.*?)<\/loc>/g) || [];
+    assert.equal(locMatches.length, 31, 'sitemap.xml must contain exactly 31 canonical public URLs');
+    passedAssertions += 4;
+
+    // Verify all URLs are production canonical, end with /, and exclude private routes
+    for (const match of locMatches) {
+      const url = match.replace(/<\/?loc>/g, '');
+      assert.ok(url.startsWith('https://playbeatdigital.store/'), `URL ${url} must use production origin`);
+      assert.ok(url.endsWith('/'), `URL ${url} must follow trailingSlash convention`);
+      assert.equal(url.includes('/admin/'), false, `URL ${url} must never expose /admin/`);
+      assert.equal(url.includes('/404/'), false, `URL ${url} must never expose /404/`);
+      assert.equal(url.includes('localhost'), false, `URL ${url} must never contain localhost`);
+    }
+    passedAssertions += 5 * 31;
+
+    // Verify lastmod tags match YYYY-MM-DD
+    const lastmodMatches = sitemapXml.match(/<lastmod>(.*?)<\/lastmod>/g) || [];
+    assert.equal(lastmodMatches.length, 31, 'Each URL in sitemap.xml must possess a lastmod tag');
+    for (const modMatch of lastmodMatches) {
+      const dateStr = modMatch.replace(/<\/?lastmod>/g, '');
+      assert.match(dateStr, /^\d{4}-\d{2}-\d{2}$/, `lastmod ${dateStr} must be ISO YYYY-MM-DD`);
+    }
+    passedAssertions += 32;
+
+    // Test robots.txt
+    const robotsFile = fs.existsSync(path.join(outDir, 'robots.txt'))
+      ? path.join(outDir, 'robots.txt')
+      : path.join(publicDir, 'robots.txt');
+    assert.equal(fs.existsSync(robotsFile), true, 'robots.txt must exist in build output');
+    const robotsTxt = fs.readFileSync(robotsFile, 'utf-8');
+    assert.ok(robotsTxt.includes('Sitemap: https://playbeatdigital.store/sitemap_index.xml'), 'robots.txt must reference sitemap_index.xml');
+    assert.ok(robotsTxt.includes('Sitemap: https://playbeatdigital.store/sitemap.xml'), 'robots.txt must reference sitemap.xml');
+    assert.ok(robotsTxt.includes('Disallow: /admin/'), 'robots.txt must disallow /admin/');
+    passedAssertions += 4;
+
+    console.log('✓ [Suite 8] XML sitemaps (31 routes), Search Console index, and robots.txt directives passed');
+  }
+
+  // 9. Multi-Country AI & OTT Marketplace Integrity Suite
+  {
+    const { SUPPORTED_COUNTRIES, formatCurrencyAmount } = await import('../src/data/countries');
+    const { AI_TOOLS_SEED, OTT_PROVIDERS_SEED, DIGITAL_PRODUCTS_SEED, PAYMENT_GATEWAYS_SEED } = await import('../src/data/marketplaceSeed');
+    const { sanitizeMarketplaceUrl } = await import('../src/lib/marketplaceService');
+
+    assert.equal(SUPPORTED_COUNTRIES.length, 5);
+    const codes = SUPPORTED_COUNTRIES.map((c) => c.code);
+    assert.deepEqual(codes, ['BD', 'PK', 'AE', 'QA', 'SA']);
+    assert.equal(formatCurrencyAmount(null, SUPPORTED_COUNTRIES[0]), 'Check official pricing');
+    assert.equal(formatCurrencyAmount(1200, SUPPORTED_COUNTRIES[0]), '৳1,200');
+    assert.equal(formatCurrencyAmount(50, SUPPORTED_COUNTRIES[2]), 'AED 50');
+    passedAssertions += 5;
+
+    // AI & OTT & Digital catalog integrity
+    assert.ok(AI_TOOLS_SEED.length >= 16, 'Must include all requested AI tools');
+    assert.ok(OTT_PROVIDERS_SEED.length >= 7, 'Must include all regional OTT providers');
+    assert.equal(DIGITAL_PRODUCTS_SEED.length, 8, 'Must include all 8 digital product categories');
+
+    // Verify NO reseller or payment gateway is enabled by default without agreement/secrets
+    for (const item of [...AI_TOOLS_SEED, ...OTT_PROVIDERS_SEED, ...DIGITAL_PRODUCTS_SEED]) {
+      assert.equal(item.resellerEnabled, false, `${item.slug} must not enable unauthorized reselling`);
+      assert.ok(item.officialUrl.startsWith('https://') || item.officialUrl.startsWith('/'));
+    }
+    for (const gw of PAYMENT_GATEWAYS_SEED) {
+      assert.equal(gw.isEnabled, false, `Payment gateway ${gw.id} must remain disabled until verified`);
+      assert.equal(gw.complianceStatus, 'configuration_required');
+    }
+
+    // Verify URL sanitizer blocks unsafe schemes
+    assert.equal(sanitizeMarketplaceUrl('javascript:alert(1)'), '');
+    assert.equal(sanitizeMarketplaceUrl('data:text/html,<script>'), '');
+    assert.equal(sanitizeMarketplaceUrl('//evil.example/phish'), '');
+    assert.equal(sanitizeMarketplaceUrl('https://www.netflix.com/'), 'https://www.netflix.com/');
+    assert.equal(sanitizeMarketplaceUrl('/contact/'), '/contact/');
+
+    // Verify country-specific OTT mapping (Chorki/Bongo/Hoichoi BD, Tamasha PK, OSN+ GCC)
+    const chorki = OTT_PROVIDERS_SEED.find((i) => i.slug === 'chorki')!;
+    const tamasha = OTT_PROVIDERS_SEED.find((i) => i.slug === 'tamasha')!;
+    const osn = OTT_PROVIDERS_SEED.find((i) => i.slug === 'osn-plus')!;
+    const starz = OTT_PROVIDERS_SEED.find((i) => i.slug === 'starzplay')!;
+    assert.equal(chorki.countryOffers.BD.isAvailable, true);
+    assert.equal(chorki.countryOffers.SA.isAvailable, false);
+    assert.equal(tamasha.countryOffers.PK.isAvailable, true);
+    assert.equal(tamasha.countryOffers.BD.isAvailable, false);
+    assert.equal(osn.countryOffers.AE.isAvailable, true);
+    assert.equal(osn.countryOffers.QA.isAvailable, true);
+    assert.equal(osn.countryOffers.SA.isAvailable, true);
+    assert.equal(osn.countryOffers.BD.isAvailable, false);
+    assert.equal(starz.countryOffers.PK.isAvailable, true);
+    assert.equal(starz.countryOffers.AE.isAvailable, true);
+
+    // Verify marketplace SQL migration exists with RLS
+    const mpMigration = path.resolve(process.cwd(), 'supabase/migrations/20261218000000_create_marketplace_catalog.sql');
+    assert.equal(fs.existsSync(mpMigration), true, 'Marketplace migration SQL must exist');
+    const mpSql = fs.readFileSync(mpMigration, 'utf-8');
+    assert.ok(mpSql.includes('CREATE TABLE IF NOT EXISTS public.marketplace_items'));
+    assert.ok(mpSql.includes('CREATE TABLE IF NOT EXISTS public.digital_product_assets'));
+    assert.ok(mpSql.includes('digital_assets_admin_only'));
+    passedAssertions += 28;
+
+    console.log('✓ [Suite 9] Multi-country marketplace (5 markets, AI/OTT/Digital catalogs, URL sanitizer, disabled payment gateways, RLS migration) passed');
+  }
+
+  console.log(`\nAll 9 suites (${passedAssertions} total assertions) in PlayBeat Digital verification passed!`);
 }
 
 runAllTests().catch((err) => {

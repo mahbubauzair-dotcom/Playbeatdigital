@@ -8,10 +8,23 @@ import { ConsentControls } from './components/ConsentControls';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { ToolLayout } from './components/ToolLayout';
+import { CountryProvider } from './context/CountryContext';
 import { getBlogArticleBySlug } from './data/blogRegistry';
+import { COUNTRY_BY_SLUG, CountrySlug } from './data/countries';
 import { TOOL_BY_SLUG, ToolSlug } from './data/toolsRegistry';
+import { AiToolsPage } from './pages/AiToolsPage';
 import { BlogArticlePage, BlogIndexPage } from './pages/BlogPages';
+import { CountryLandingPage } from './pages/CountryLandingPage';
+import { DigitalProductsPage } from './pages/DigitalProductsPage';
 import { HomePage } from './pages/HomePage';
+import { OttSubscriptionsPage } from './pages/OttSubscriptionsPage';
+import {
+  AffiliateDisclosurePage,
+  CopyrightNoticePage,
+  DigitalProductsPolicyPage,
+  RefundPolicyPage,
+  SubscriptionDisclaimerPage,
+} from './pages/PolicyPages';
 import {
   AboutPage,
   ContactPage,
@@ -63,6 +76,9 @@ const UrduKeyboardTool = lazy(() =>
   import('./tools/UrduKeyboardTool').then((m) => ({
     default: m.UrduKeyboardTool,
   }))
+);
+const AdminPage = lazy(() =>
+  import('./admin/AdminPage').then((m) => ({ default: m.AdminPage }))
 );
 
 export function normalizePathname(rawPath: string): string {
@@ -125,14 +141,12 @@ export default function App({ initialPath }: AppProps) {
     e?: React.MouseEvent<HTMLAnchorElement>
   ) => {
     if (e) {
-      // Allow Ctrl/Cmd click to open in new tab naturally
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
     }
 
     if (typeof window === 'undefined') return;
 
-    // Handle hash anchor on homepage (e.g., /#tools-directory)
     if (href.startsWith('/#')) {
       const hash = href.slice(1);
       if (currentPath !== '/') {
@@ -155,14 +169,32 @@ export default function App({ initialPath }: AppProps) {
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
+  const trimmedSlug = currentPath.replace(/^\/+|\/+$/g, '');
+  const matchedCountry = COUNTRY_BY_SLUG[trimmedSlug as CountrySlug];
+
   const renderRoute = () => {
     if (currentPath === '/') {
       return <HomePage onNavigate={handleNavigate} />;
     }
 
-    // Check if route matches one of the 10 tools in TOOLS_REGISTRY
-    const trimmedSlug = currentPath.replace(/^\/+|\/+$/g, '') as ToolSlug;
-    const matchedTool = TOOL_BY_SLUG[trimmedSlug];
+    // Marketplace Category Pages
+    if (currentPath === '/ai-tools/') {
+      return <AiToolsPage onNavigate={handleNavigate} />;
+    }
+    if (currentPath === '/ott-subscriptions/') {
+      return <OttSubscriptionsPage onNavigate={handleNavigate} />;
+    }
+    if (currentPath === '/digital-products/') {
+      return <DigitalProductsPage onNavigate={handleNavigate} />;
+    }
+
+    // Country Landing Pages
+    if (matchedCountry) {
+      return <CountryLandingPage market={matchedCountry} onNavigate={handleNavigate} />;
+    }
+
+    // Check if route matches one of the 10 free browser tools
+    const matchedTool = TOOL_BY_SLUG[trimmedSlug as ToolSlug];
     if (matchedTool) {
       return (
         <ToolLayout tool={matchedTool} onNavigate={handleNavigate}>
@@ -179,10 +211,10 @@ export default function App({ initialPath }: AppProps) {
       );
     }
 
+    // Blog
     if (currentPath === '/blog/') {
       return <BlogIndexPage onNavigate={handleNavigate} />;
     }
-
     if (currentPath.startsWith('/blog/')) {
       const articleSlug = currentPath.replace(/^\/blog\/|\/+$/g, '');
       const article = getBlogArticleBySlug(articleSlug);
@@ -191,6 +223,7 @@ export default function App({ initialPath }: AppProps) {
       }
     }
 
+    // Static & Trust / Policy Pages
     if (currentPath === '/about/') {
       return <AboutPage onNavigate={handleNavigate} />;
     }
@@ -206,34 +239,78 @@ export default function App({ initialPath }: AppProps) {
     if (currentPath === '/disclaimer/') {
       return <DisclaimerPage onNavigate={handleNavigate} />;
     }
+    if (currentPath === '/affiliate-disclosure/') {
+      return <AffiliateDisclosurePage onNavigate={handleNavigate} />;
+    }
+    if (currentPath === '/subscription-disclaimer/') {
+      return <SubscriptionDisclaimerPage onNavigate={handleNavigate} />;
+    }
+    if (currentPath === '/digital-products-policy/') {
+      return <DigitalProductsPolicyPage onNavigate={handleNavigate} />;
+    }
+    if (currentPath === '/refund-policy/') {
+      return <RefundPolicyPage onNavigate={handleNavigate} />;
+    }
+    if (currentPath === '/copyright-notice/') {
+      return <CopyrightNoticePage onNavigate={handleNavigate} />;
+    }
+
+    // Admin Portal
+    if (currentPath === '/admin/' || currentPath.startsWith('/admin/')) {
+      return (
+        <Suspense
+          fallback={
+            <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex items-center justify-center text-xs text-slate-500">
+              Loading Admin Portal...
+            </div>
+          }
+        >
+          <AdminPage />
+        </Suspense>
+      );
+    }
 
     return <NotFoundPage onNavigate={handleNavigate} />;
   };
 
+  const isAdminRoute = currentPath === '/admin/' || currentPath.startsWith('/admin/');
+
+  if (isAdminRoute) {
+    return (
+      <CountryProvider>
+        <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
+          {renderRoute()}
+        </div>
+      </CountryProvider>
+    );
+  }
+
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-indigo-600 focus:text-white focus:text-xs focus:font-semibold"
-      >
-        Skip to main content
-      </a>
+    <CountryProvider initialCountryCode={matchedCountry?.code}>
+      <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-indigo-600 focus:text-white focus:text-xs focus:font-semibold"
+        >
+          Skip to main content
+        </a>
 
-      <Header currentPath={currentPath} onNavigate={handleNavigate} />
+        <Header currentPath={currentPath} onNavigate={handleNavigate} />
 
-      <main id="main-content" className="flex-1">
-        {renderRoute()}
-      </main>
+        <main id="main-content" className="flex-1">
+          {renderRoute()}
+        </main>
 
-      <Footer
-        onNavigate={handleNavigate}
-        onOpenConsentModal={() => setShowConsentModal(true)}
-      />
+        <Footer
+          onNavigate={handleNavigate}
+          onOpenConsentModal={() => setShowConsentModal(true)}
+        />
 
-      <ConsentControls
-        showManageModal={showConsentModal}
-        onCloseManageModal={() => setShowConsentModal(false)}
-      />
-    </div>
+        <ConsentControls
+          showManageModal={showConsentModal}
+          onCloseManageModal={() => setShowConsentModal(false)}
+        />
+      </div>
+    </CountryProvider>
   );
 }
