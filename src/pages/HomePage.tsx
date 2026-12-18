@@ -1,15 +1,25 @@
 import React, { useState } from 'react';
-import { ArrowRight, CheckCircle2, Search, ShieldCheck, Sparkles, Zap } from 'lucide-react';
+import {
+  ArrowRight,
+  CheckCircle2,
+  Globe,
+  Search,
+  ShieldCheck,
+  Sparkles,
+  Zap,
+} from 'lucide-react';
 import { motion } from 'framer-motion';
 import { AdSlot } from '../components/AdSlot';
 import { FAQ } from '../components/FAQ';
 import { SeoSchema } from '../components/SeoSchema';
-import { ToolCard } from '../components/ToolCard';
 import { ThreeHeroScene } from '../components/ThreeHeroScene';
+import { ToolCard } from '../components/ToolCard';
+import { useCountry } from '../context/CountryContext';
+import { SUPPORTED_COUNTRIES } from '../data/countries';
 import { TOOLS_REGISTRY, ToolCategory } from '../data/toolsRegistry';
 
 interface HomePageProps {
-  onNavigate: (href: string, e: React.MouseEvent<HTMLAnchorElement>) => void;
+  onNavigate: (href: string, e?: React.MouseEvent<HTMLAnchorElement>) => void;
 }
 
 const CATEGORIES: ('All' | ToolCategory)[] = [
@@ -27,6 +37,39 @@ const QUICK_SEARCH_ALIASES = [
   'Urdu typing',
 ];
 
+const MARKETPLACE_PILLARS = [
+  {
+    href: '/ai-tools/',
+    eyebrow: 'AI Tools Directory · 17 Listed Apps',
+    title: 'Chatbots, Image, Video, Voice & Research',
+    description:
+      'Compare ChatGPT, Google Gemini, Claude, DeepSeek, Perplexity, NotebookLM, Runway, Kling, ElevenLabs, Canva, and more with honest availability and plan context.',
+    image: '/assets/marketplace/ai-tools-showcase.jpg',
+    alt: 'Editorial showcase of AI productivity and creative studio tools',
+    cta: 'Explore AI Tools',
+  },
+  {
+    href: '/ott-subscriptions/',
+    eyebrow: 'OTT Discovery · 7 Regional & Global Providers',
+    title: 'Official Streaming Across South Asia & GCC',
+    description:
+      'Browse Netflix, Chorki, Bongo, Hoichoi, Tamasha, OSN+, and STARZPLAY with country-by-country licensing context and official subscription links only.',
+    image: '/assets/marketplace/ott-cinema-showcase.jpg',
+    alt: 'Modern home cinema showcase representing official OTT streaming discovery',
+    cta: 'Browse OTT Subscriptions',
+  },
+  {
+    href: '/digital-products/',
+    eyebrow: 'Digital Products Store · 8 Categories',
+    title: 'CV Templates, Prompt Packs & Practical Guides',
+    description:
+      'Student kits, cover letters, social templates, spreadsheets, and guides prepared for BDT, PKR, AED, QAR, and SAR markets with protected post-payment delivery.',
+    image: '/assets/marketplace/digital-products-showcase.jpg',
+    alt: 'Minimalist layout of digital templates, notebook, and creative tools',
+    cta: 'View Digital Products',
+  },
+];
+
 const HOMEPAGE_FAQS = [
   {
     question: 'Are my photos and PDF documents uploaded to any server?',
@@ -39,18 +82,19 @@ const HOMEPAGE_FAQS = [
       'No. PlayBeat Tools is free to use with no signup, no watermarks, and no daily download quotas.',
   },
   {
-    question: 'Can I use these tools on an Android phone or iPhone when filling out online forms?',
+    question: 'How does the multi-country marketplace handle pricing and OTT availability?',
     answer:
-      'Yes. All 10 tools are built for mobile and desktop browsers with touch-friendly upload zones, compact controls, and direct file downloads.',
+      'Select Bangladesh, Pakistan, UAE, Qatar, or Saudi Arabia in the header to view locally relevant context and currency labels. We never assume the same price or availability across countries, and unverified offers clearly link to the official provider checkout.',
   },
   {
-    question: 'Does PlayBeat Tools guarantee that any government or university portal will accept my file?',
+    question: 'Does PlayBeat Digital host streams or sell shared OTT accounts?',
     answer:
-      'No utility can guarantee portal acceptance. Every examination board, passport authority, and recruitment system sets its own rules for dimensions, background lighting, and document validity. Always verify the official instructions of your receiving organization.',
+      'Never. We only link to official streaming providers and authorized offers. We do not host copyrighted content, shared accounts, or VPN bypass instructions.',
   },
 ];
 
 export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
+  const { country, setCountryCode } = useCountry();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<'All' | ToolCategory>('All');
 
@@ -93,14 +137,10 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
         isHomepage
       />
 
-      {/* Subtle Background Glowing Ambient Spheres (Constrained to prevent viewport scroll overflow) */}
+      {/* Subtle Background Glowing Ambient Spheres */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-        <div
-          className="absolute -top-10 left-1/4 w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-indigo-500/10 dark:bg-indigo-600/15 blur-3xl"
-        />
-        <div
-          className="absolute top-40 -right-10 w-64 h-64 sm:w-80 sm:h-80 rounded-full bg-purple-500/10 dark:bg-purple-600/15 blur-3xl"
-        />
+        <div className="absolute -top-10 left-1/4 w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-indigo-500/10 dark:bg-indigo-600/15 blur-3xl" />
+        <div className="absolute top-40 -right-10 w-64 h-64 sm:w-80 sm:h-80 rounded-full bg-purple-500/10 dark:bg-purple-600/15 blur-3xl" />
       </div>
 
       {/* 1. Modern 3D Animated Hero Section */}
@@ -121,8 +161,13 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
           {/* Left Column: Headline, Brand Promise & CTAs */}
           <div className="lg:col-span-6 space-y-4">
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-50 dark:bg-indigo-950/80 border border-indigo-200/60 dark:border-indigo-800/60 text-xs font-semibold text-indigo-700 dark:text-indigo-300 shadow-2xs">
-              <Sparkles className="w-3.5 h-3.5 text-indigo-500 animate-spin" style={{ animationDuration: '6s' }} aria-hidden="true" />
-              <span>Next-Gen Web Utilities · 100% In-Browser</span>
+              <Sparkles
+                className="w-3.5 h-3.5 text-indigo-500"
+                aria-hidden="true"
+              />
+              <span>
+                {country.flag} {country.name} ({country.currencyCode}) · Free Tools &amp; Digital Discovery
+              </span>
             </div>
 
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
@@ -134,14 +179,14 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
             </div>
 
             <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.15] text-balance">
-              Free tools for <br className="hidden sm:inline" />
+              Free tools &amp; <br className="hidden sm:inline" />
               <span className="bg-gradient-to-r from-indigo-600 via-purple-600 to-sky-500 dark:from-indigo-400 dark:via-purple-300 dark:to-sky-400 bg-clip-text text-transparent">
-                everyday tasks.
+                digital discovery.
               </span>
             </h1>
 
             <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-xl">
-              Compress photos, prepare PDFs, calculate age and get forms ready—all in your browser. Zero uploads, zero telemetry, instant offline processing.
+              Use 10 instant browser-based PDF and photo utilities with zero uploads—or discover AI tools, official OTT streaming platforms, and digital templates tailored for BD, PK, UAE, QA, and SA.
             </p>
 
             <div className="pt-2 flex flex-wrap items-center gap-3">
@@ -149,16 +194,24 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                 href="#tools-directory"
                 className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-indigo-600 via-indigo-700 to-purple-600 hover:from-indigo-500 hover:to-purple-500 transition-all shadow-lg shadow-indigo-600/25 hover:shadow-indigo-600/35 hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 cursor-pointer"
               >
-                <span>Explore all 10 tools</span>
+                <span>Explore 10 Free Tools</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </a>
 
               <a
-                href="/passport-photo-maker/"
-                onClick={(e) => onNavigate('/passport-photo-maker/', e)}
+                href="/ai-tools/"
+                onClick={(e) => onNavigate('/ai-tools/', e)}
                 className="inline-flex items-center gap-1.5 px-4 py-3 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 bg-slate-100/90 dark:bg-slate-800/90 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer"
               >
-                <span>Passport Photo 35×45mm</span>
+                <span>AI Tools Directory</span>
+              </a>
+
+              <a
+                href="/ott-subscriptions/"
+                onClick={(e) => onNavigate('/ott-subscriptions/', e)}
+                className="inline-flex items-center gap-1.5 px-4 py-3 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 bg-slate-100/90 dark:bg-slate-800/90 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+              >
+                <span>OTT Subscriptions</span>
               </a>
             </div>
 
@@ -181,10 +234,115 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
         </div>
       </motion.section>
 
+      {/* 2. Unified Multi-Country Marketplace Discovery Showcase */}
+      <section aria-labelledby="marketplace-heading" className="space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <div className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">
+              PlayBeat Digital Ecosystem · {country.flag} {country.name} ({country.currencyCode})
+            </div>
+            <h2
+              id="marketplace-heading"
+              className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight mt-0.5"
+            >
+              AI Tools, Official OTT &amp; Digital Products
+            </h2>
+          </div>
+          <a
+            href={`/${country.slug}/`}
+            onClick={(e) => onNavigate(`/${country.slug}/`, e)}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline whitespace-nowrap shrink-0"
+          >
+            <span>Open {country.name} Edition</span>
+            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+          </a>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {MARKETPLACE_PILLARS.map((pillar, idx) => (
+            <motion.a
+              key={pillar.href}
+              href={pillar.href}
+              onClick={(e) => onNavigate(pillar.href, e)}
+              initial={{ opacity: 0, scale: 0.96, rotateX: 8 }}
+              whileInView={{ opacity: 1, scale: 1, rotateX: 0 }}
+              viewport={{ once: true, margin: '-20px' }}
+              transition={{ duration: 0.5, delay: idx * 0.06, ease: [0.16, 1, 0.3, 1] }}
+              style={{ transformPerspective: 1000 }}
+              className="group rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/60 dark:hover:border-indigo-500/60 overflow-hidden flex flex-col justify-between shadow-sm hover:shadow-xl hover:shadow-slate-900/5 dark:hover:shadow-black/30 transition-all"
+            >
+              <div>
+                <div className="relative h-40 overflow-hidden bg-slate-100 dark:bg-slate-800">
+                  <img
+                    src={pillar.image}
+                    alt={pillar.alt}
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                </div>
+                <div className="p-5 space-y-2">
+                  <div className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">
+                    {pillar.eyebrow}
+                  </div>
+                  <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 leading-snug">
+                    {pillar.title}
+                  </h3>
+                  <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                    {pillar.description}
+                  </p>
+                </div>
+              </div>
+              <div className="px-5 pb-5">
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400 group-hover:translate-x-0.5 transition-transform">
+                  <span>{pillar.cta}</span>
+                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </span>
+              </div>
+            </motion.a>
+          ))}
+        </div>
+
+        {/* 5-Country Market Strip */}
+        <div className="rounded-2xl bg-slate-100/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="flex items-center gap-2.5 text-xs text-slate-700 dark:text-slate-300">
+            <Globe className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" aria-hidden="true" />
+            <span>
+              <strong className="text-slate-900 dark:text-white">5 Regional Markets:</strong> Switch anytime to view local currencies and verified regional availability.
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {SUPPORTED_COUNTRIES.map((c) => {
+              const active = c.code === country.code;
+              return (
+                <a
+                  key={c.code}
+                  href={`/${c.slug}/`}
+                  onClick={(e) => {
+                    setCountryCode(c.code);
+                    onNavigate(`/${c.slug}/`, e);
+                  }}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors whitespace-nowrap shrink-0 ${
+                    active
+                      ? 'bg-indigo-600 border-indigo-600 text-white'
+                      : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-indigo-500/60'
+                  }`}
+                >
+                  <span aria-hidden="true">{c.flag}</span>
+                  <span>{c.name}</span>
+                  <span className={active ? 'text-indigo-100' : 'text-slate-400'}>
+                    {c.currencyCode}
+                  </span>
+                </a>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
       {/* Top Ad Slot (collapsed by default) */}
       <AdSlot id="ad-slot-top" />
 
-      {/* 2 & 3 & 4: Live Tool Search, Category Filters & All 10 3D Tilt Cards */}
+      {/* 3. Live Tool Search, Category Filters & All 10 3D Tilt Cards */}
       <section id="tools-directory" aria-labelledby="directory-heading" className="space-y-6">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
@@ -202,7 +360,6 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
             </p>
           </div>
 
-          {/* Category Filter Buttons */}
           <div
             role="group"
             aria-label="Filter tools by category"
@@ -262,7 +419,11 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                 >
                   {alias}
                 </button>
-                {idx < QUICK_SEARCH_ALIASES.length - 1 && <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">·</span>}
+                {idx < QUICK_SEARCH_ALIASES.length - 1 && (
+                  <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">
+                    ·
+                  </span>
+                )}
               </React.Fragment>
             ))}
           </div>
@@ -294,7 +455,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
         )}
       </section>
 
-      {/* 5. "Get your form files ready" Workflow Section */}
+      {/* 4. "Get your form files ready" Workflow Section */}
       <section
         aria-labelledby="form-files-ready-heading"
         className="rounded-2xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200/80 dark:border-slate-800/80 p-6 sm:p-8 shadow-sm"
@@ -309,13 +470,13 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
           </h2>
         </div>
         <p className="text-sm text-slate-600 dark:text-slate-300 max-w-2xl leading-relaxed">
-          Submitting an online admission, scholarship, or job application in Pakistan or India? Follow these direct links to prepare every required attachment and field in minutes:
+          Submitting an online admission, scholarship, or job application in Bangladesh, Pakistan, India, or the GCC? Follow these direct links to prepare every required attachment and field in minutes:
         </p>
 
         <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="space-y-2.5">
-            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
-              <span>1. Candidate Photos &amp; Signatures</span>
+            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+              1. Candidate Photos &amp; Signatures
             </h3>
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
               Crop your portrait to 35×45 mm or 2×2 inches at 300 DPI, resize dimensions, and compress to 20KB or 50KB JPEG limits:
@@ -448,7 +609,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
         </div>
       </section>
 
-      {/* 6. "Why PlayBeat Tools?" Value Proposition */}
+      {/* 5. "Why PlayBeat Digital?" Value Proposition */}
       <section
         aria-labelledby="why-heading"
         className="rounded-2xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200/80 dark:border-slate-800/80 p-6 sm:p-8 space-y-4 shadow-sm"
@@ -457,12 +618,14 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
           id="why-heading"
           className="text-xl font-bold text-slate-900 dark:text-slate-100 tracking-tight"
         >
-          Why PlayBeat Tools?
+          Why PlayBeat Digital?
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
           <div className="space-y-1.5">
             <h3 className="font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-              <span className="w-6 h-6 rounded-lg bg-emerald-50 dark:bg-emerald-950/80 text-emerald-600 dark:text-emerald-400 inline-flex items-center justify-center text-xs">01</span>
+              <span className="w-6 h-6 rounded-lg bg-emerald-50 dark:bg-emerald-950/80 text-emerald-600 dark:text-emerald-400 inline-flex items-center justify-center text-xs">
+                01
+              </span>
               <span>100% Client-Side Privacy</span>
             </h3>
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
@@ -471,26 +634,30 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
           </div>
           <div className="space-y-1.5">
             <h3 className="font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-              <span className="w-6 h-6 rounded-lg bg-indigo-50 dark:bg-indigo-950/80 text-indigo-600 dark:text-indigo-400 inline-flex items-center justify-center text-xs">02</span>
+              <span className="w-6 h-6 rounded-lg bg-indigo-50 dark:bg-indigo-950/80 text-indigo-600 dark:text-indigo-400 inline-flex items-center justify-center text-xs">
+                02
+              </span>
               <span>Fast &amp; Free With No Signup</span>
             </h3>
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              No account creation, no email signups, no watermarks, and no hidden subscriptions. Open the tool you need and complete your task in seconds.
+              No account creation, no email signups, no watermarks, and no hidden subscriptions for any of our 10 browser utilities. Open the tool you need and finish in seconds.
             </p>
           </div>
           <div className="space-y-1.5">
             <h3 className="font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-              <span className="w-6 h-6 rounded-lg bg-purple-50 dark:bg-purple-950/80 text-purple-600 dark:text-purple-400 inline-flex items-center justify-center text-xs">03</span>
-              <span>Tailored for Online Portals</span>
+              <span className="w-6 h-6 rounded-lg bg-purple-50 dark:bg-purple-950/80 text-purple-600 dark:text-purple-400 inline-flex items-center justify-center text-xs">
+                03
+              </span>
+              <span>Honest Multi-Country Discovery</span>
             </h3>
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              Every tool is tuned for common application requirements in Pakistan and India: exact 50KB image limits, 35×45mm passport dimensions, multi-page PDF merges, and age cutoff dates.
+              Explore AI apps, official streaming providers, and templates with transparent country context for Bangladesh, Pakistan, UAE, Qatar, and Saudi Arabia—no fake prices or unauthorized streams.
             </p>
           </div>
         </div>
       </section>
 
-      {/* 7. Homepage FAQs */}
+      {/* 6. Homepage FAQs */}
       <FAQ items={HOMEPAGE_FAQS} title="Frequently Asked Questions" />
 
       {/* Bottom Ad Slot (collapsed by default) */}

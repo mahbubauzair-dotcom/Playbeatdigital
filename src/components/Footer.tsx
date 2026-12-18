@@ -1,5 +1,6 @@
 import React from 'react';
 import { siteConfig } from '../config/siteConfig';
+import { SUPPORTED_COUNTRIES } from '../data/countries';
 import { TOOLS_REGISTRY } from '../data/toolsRegistry';
 
 interface FooterProps {
@@ -14,26 +15,26 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenConsentModal }
 
   return (
     <footer className="mt-16 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-8">
           {/* Column 1: Brand */}
           <div className="lg:col-span-2">
             <a
               href="/"
               onClick={(e) => onNavigate('/', e)}
               className="inline-flex items-center gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 rounded-md py-0.5 group"
-              aria-label="PlayBeat Tools Home"
+              aria-label="PlayBeat Digital Home"
             >
               <img
                 src="/logo.png"
-                alt="PlayBeat Tools"
+                alt="PlayBeat Digital"
                 className="h-8 w-auto object-contain dark:hidden transition-transform duration-200 group-hover:scale-[1.02]"
                 width="144"
                 height="32"
               />
               <img
                 src="/logo-dark.png"
-                alt="PlayBeat Tools"
+                alt="PlayBeat Digital"
                 className="h-8 w-auto object-contain hidden dark:block transition-transform duration-200 group-hover:scale-[1.02]"
                 width="144"
                 height="32"
@@ -43,11 +44,61 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenConsentModal }
               {siteConfig.brandPromise}
             </p>
             <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400 max-w-sm leading-relaxed">
-              {siteConfig.privacyNotice} Built for students, job seekers, and applicants preparing online forms in Pakistan, India, and beyond.
+              {siteConfig.privacyNotice} Unified discovery for AI tools, official OTT platforms, digital templates, and 100% browser-based utilities across South Asia and the GCC.
             </p>
           </div>
 
-          {/* Column 2: PDF & Image Tools */}
+          {/* Column 2: Marketplace & Markets */}
+          <div>
+            <h3 className="text-xs font-semibold text-slate-900 dark:text-slate-100 mb-3">
+              Marketplace
+            </h3>
+            <ul className="space-y-2 text-xs text-slate-600 dark:text-slate-400">
+              <li>
+                <a
+                  href="/ai-tools/"
+                  onClick={(e) => onNavigate('/ai-tools/', e)}
+                  className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+                >
+                  AI Tools Directory
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/ott-subscriptions/"
+                  onClick={(e) => onNavigate('/ott-subscriptions/', e)}
+                  className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+                >
+                  OTT Subscriptions
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/digital-products/"
+                  onClick={(e) => onNavigate('/digital-products/', e)}
+                  className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+                >
+                  Digital Products
+                </a>
+              </li>
+              <li className="pt-2 font-semibold text-slate-900 dark:text-slate-100">
+                Country Editions
+              </li>
+              {SUPPORTED_COUNTRIES.map((c) => (
+                <li key={c.code}>
+                  <a
+                    href={`/${c.slug}/`}
+                    onClick={(e) => onNavigate(`/${c.slug}/`, e)}
+                    className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+                  >
+                    {c.flag} {c.name} ({c.currencyCode})
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Column 3: PDF & Image Tools */}
           <div>
             <h3 className="text-xs font-semibold text-slate-900 dark:text-slate-100 mb-3">
               PDF &amp; Image Tools
@@ -67,10 +118,10 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenConsentModal }
             </ul>
           </div>
 
-          {/* Column 3: Utility Tools & Guides */}
+          {/* Column 4: Utility Tools & Guides */}
           <div>
             <h3 className="text-xs font-semibold text-slate-900 dark:text-slate-100 mb-3">
-              Utility Tools &amp; Guides
+              Utilities &amp; Guides
             </h3>
             <ul className="space-y-2 text-xs text-slate-600 dark:text-slate-400">
               {utilityTools.map((tool) => (
@@ -90,7 +141,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenConsentModal }
                   onClick={(e) => onNavigate('/blog/', e)}
                   className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors font-medium"
                 >
-                  Application Guides (Blog)
+                  Application Guides
                 </a>
               </li>
               <li>
@@ -105,10 +156,10 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenConsentModal }
             </ul>
           </div>
 
-          {/* Column 4: Legal & Company */}
+          {/* Column 5: Trust, Policies & Company */}
           <div>
             <h3 className="text-xs font-semibold text-slate-900 dark:text-slate-100 mb-3">
-              About &amp; Legal
+              Trust &amp; Policies
             </h3>
             <ul className="space-y-2 text-xs text-slate-600 dark:text-slate-400">
               <li>
@@ -117,7 +168,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenConsentModal }
                   onClick={(e) => onNavigate('/about/', e)}
                   className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
                 >
-                  About PlayBeat Tools
+                  About PlayBeat Digital
                 </a>
               </li>
               <li>
@@ -127,6 +178,51 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenConsentModal }
                   className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
                 >
                   Contact
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/affiliate-disclosure/"
+                  onClick={(e) => onNavigate('/affiliate-disclosure/', e)}
+                  className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+                >
+                  Affiliate Disclosure
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/subscription-disclaimer/"
+                  onClick={(e) => onNavigate('/subscription-disclaimer/', e)}
+                  className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+                >
+                  Subscription Disclaimer
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/digital-products-policy/"
+                  onClick={(e) => onNavigate('/digital-products-policy/', e)}
+                  className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+                >
+                  Digital Products Policy
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/refund-policy/"
+                  onClick={(e) => onNavigate('/refund-policy/', e)}
+                  className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+                >
+                  Refund Policy
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/copyright-notice/"
+                  onClick={(e) => onNavigate('/copyright-notice/', e)}
+                  className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+                >
+                  Copyright &amp; Trademarks
                 </a>
               </li>
               <li>
@@ -171,9 +267,13 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenConsentModal }
 
         <div className="mt-8 pt-6 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
           <p>
-            &copy; {new Date().getFullYear()} {siteConfig.siteName} (playbeatdigital.store). Free browser-based utilities.
+            &copy; {new Date().getFullYear()} {siteConfig.siteName} (playbeatdigital.store). Free browser utilities &amp; multi-country digital discovery.
           </p>
           <div className="flex flex-wrap items-center gap-3">
+            <a href="/sitemap_index.xml" className="hover:text-indigo-600 dark:hover:text-indigo-400">
+              Sitemap Index
+            </a>
+            <span aria-hidden="true">·</span>
             <a href="/sitemap.xml" className="hover:text-indigo-600 dark:hover:text-indigo-400">
               Sitemap XML
             </a>

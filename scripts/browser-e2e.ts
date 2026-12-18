@@ -16,6 +16,11 @@ const MIME_TYPES: Record<string, string> = {
   '.mjs': 'application/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.svg': 'image/svg+xml',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+  '.ico': 'image/x-icon',
   '.xml': 'application/xml; charset=utf-8',
   '.txt': 'text/plain; charset=utf-8',
   '.woff': 'font/woff',
@@ -84,7 +89,22 @@ async function runBrowserE2E() {
   console.log('Starting Vercel-header static server & headless Chromium E2E checks...\n');
   const { server, baseUrl } = await startStaticServerWithVercelHeaders();
 
-  const browser = await chromium.launch({ headless: true });
+  let browser;
+  try {
+    browser = await chromium.launch({
+      headless: true,
+      ...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH
+        ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH }
+        : {}),
+    });
+  } catch (err) {
+    const fallbackExec = '/ms-playwright/chrome-headless-shell-linux64/chrome-headless-shell';
+    if (fs.existsSync(fallbackExec)) {
+      browser = await chromium.launch({ headless: true, executablePath: fallbackExec });
+    } else {
+      throw err;
+    }
+  }
   const context = await browser.newContext({ acceptDownloads: true });
   const page = await context.newPage();
 
@@ -123,10 +143,18 @@ async function runBrowserE2E() {
 
   try {
     // -------------------------------------------------------------------------
-    // 1. Verify Direct Loading of All 18 Public Exported Routes + 404 + Sitemap
+    // 1. Verify Direct Loading of All 31 Public Exported Routes + 404 + Sitemap
     // -------------------------------------------------------------------------
     const expectedPublicRoutes = [
       '/',
+      '/ai-tools/',
+      '/ott-subscriptions/',
+      '/digital-products/',
+      '/bangladesh/',
+      '/pakistan/',
+      '/uae/',
+      '/qatar/',
+      '/saudi-arabia/',
       '/merge-pdf/',
       '/compress-pdf/',
       '/compress-image/',
@@ -144,6 +172,11 @@ async function runBrowserE2E() {
       '/privacy-policy/',
       '/terms/',
       '/disclaimer/',
+      '/affiliate-disclosure/',
+      '/subscription-disclaimer/',
+      '/digital-products-policy/',
+      '/refund-policy/',
+      '/copyright-notice/',
     ];
 
     for (const route of expectedPublicRoutes) {
@@ -155,11 +188,9 @@ async function runBrowserE2E() {
       assert.equal(h1Count, 1, `Route ${route} must have exactly 1 <h1>`);
     }
 
-    // Verify /launch-report/ is NOT a public route anymore (returns 404)
     const launchResp = await page.goto(`${baseUrl}/launch-report/`, { waitUntil: 'networkidle' });
     assert.equal(launchResp?.status(), 404, '/launch-report/ must return 404');
 
-    // Verify /contact/ shows the configured contact email and interactive mail actions
     await page.goto(`${baseUrl}/contact/`, { waitUntil: 'networkidle' });
     const contactText = await page.locator('main').innerText();
     assert.ok(
@@ -169,14 +200,24 @@ async function runBrowserE2E() {
     const mailtoCount = await page.locator('a[href^="mailto:admin@playbeatdigital.store"]').count();
     assert.ok(mailtoCount >= 1, '/contact/ must have an active mailto link');
 
-    console.log('✓ [Browser Check 1] All 18 exported routes loaded directly with 200 OK, Vercel CSP headers, and 1 H1 each; /launch-report/ removed (404); /contact/ shows verified email');
+    console.log('✓ [Browser Check 1] All 31 exported routes loaded directly with 200 OK, Vercel CSP headers, and 1 H1 each; /launch-report/ removed (404); /contact/ shows verified email');
 
     // -------------------------------------------------------------------------
     // 2. Mobile Layouts (360px & 390px), Ad Slot Collapse & Keyboard Navigation
     // -------------------------------------------------------------------------
     for (const width of [360, 390, 1440]) {
       await page.setViewportSize({ width, height: 800 });
-      for (const route of ['/', '/compress-image/', '/merge-pdf/', '/urdu-keyboard/']) {
+      for (const route of [
+        '/',
+        '/ai-tools/',
+        '/ott-subscriptions/',
+        '/digital-products/',
+        '/bangladesh/',
+        '/uae/',
+        '/compress-image/',
+        '/merge-pdf/',
+        '/urdu-keyboard/',
+      ]) {
         await page.goto(`${baseUrl}${route}`, { waitUntil: 'networkidle' });
         const overflow = await page.evaluate(() => {
           return document.documentElement.scrollWidth > document.documentElement.clientWidth;
@@ -187,7 +228,6 @@ async function runBrowserE2E() {
           `No horizontal overflow allowed on ${route} at ${width}px viewport`
         );
 
-        // Confirm no blank ad slots are rendered when ads are disabled
         const adSlotsCount = await page.locator('#ad-slot-top, #ad-slot-mid, #ad-slot-bottom').count();
         assert.equal(adSlotsCount, 0, 'Ad slots must be completely collapsed when disabled');
       }
@@ -570,14 +610,72 @@ async function runBrowserE2E() {
     console.log('✓ [Tool 10: Urdu Keyboard] Verified phonetic typing, on-screen keys, mapping toggle, cursor preservation, and UTF-8 .txt download');
 
     // -------------------------------------------------------------------------
-    // 14. Verify Zero Network Leakage, Zero CSP Violations & Zero Page Errors
+    // 14. Admin Portal, Sitemaps (31 routes) & Marketplace Interactive Flows
+    // -------------------------------------------------------------------------
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.goto(`${baseUrl}/admin/`, { waitUntil: 'networkidle' });
+    const robotsContent = await page.locator('meta[name="robots"]').getAttribute('content');
+    assert.ok(robotsContent?.includes('noindex'), '/admin/ must possess noindex meta directive');
+    assert.equal(await page.locator('#admin-email').count(), 1);
+    assert.equal(await page.locator('#admin-password').count(), 1);
+    console.log('✓ [Admin Portal] Verified security auth gate and noindex directive');
+
+    const indexRes = await page.request.get(`${baseUrl}/sitemap_index.xml`);
+    assert.equal(indexRes.status(), 200);
+    assert.ok((await indexRes.text()).includes('<loc>https://playbeatdigital.store/sitemap.xml</loc>'));
+    const sitemapRes = await page.request.get(`${baseUrl}/sitemap.xml`);
+    assert.equal(sitemapRes.status(), 200);
+    const sitemapText = await sitemapRes.text();
+    const locUrls = sitemapText.match(/<loc>(.*?)<\/loc>/g)?.map((l) => l.replace(/<\/?loc>/g, '')) || [];
+    assert.equal(locUrls.length, 31, 'sitemap.xml must contain all 31 canonical URLs');
+    console.log('✓ [Sitemap & Search Console] Verified /sitemap_index.xml and all 31 canonical routes in /sitemap.xml');
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle' });
+    const navText = await page.locator('header nav[aria-label="Primary navigation"]').innerText();
+    for (const label of ['Home', 'Free Tools', 'AI Tools', 'OTT Subscriptions', 'Digital Products', 'Guides', 'About', 'Contact']) {
+      assert.ok(navText.includes(label), `Header navigation must include "${label}"`);
+    }
+    const homeText = await page.locator('main').innerText();
+    assert.ok(homeText.includes('AI Tools, Official OTT & Digital Products'), 'Homepage must show Marketplace showcase');
+    await page.getByRole('button', { name: /Select country/i }).first().click();
+    await page.getByRole('option', { name: /United Arab Emirates/i }).click();
+    const savedCountry = await page.evaluate(() => window.localStorage.getItem('playbeat_preferred_country'));
+    assert.equal(savedCountry, 'AE', 'CountrySelector must persist selected country code to localStorage');
+
+    await page.goto(`${baseUrl}/ai-tools/`, { waitUntil: 'networkidle' });
+    await page.getByRole('button', { name: /Compare/i }).click();
+    assert.equal(await page.locator('table').count(), 1);
+
+    await page.goto(`${baseUrl}/ott-subscriptions/`, { waitUntil: 'networkidle' });
+    await page.getByRole('button', { name: /Bangladesh/i }).first().click();
+    assert.ok((await page.locator('main').innerText()).includes('Chorki'));
+
+    await page.goto(`${baseUrl}/digital-products/`, { waitUntil: 'networkidle' });
+    const dpText = await page.locator('main').innerText();
+    assert.ok(dpText.includes('Payment Gateway Readiness') && dpText.includes('no fake checkout buttons'));
+    console.log('✓ [Marketplace Flows] Verified 8-item header nav, homepage showcase, CountrySelector, AI compare table, OTT Bangladesh filter & Digital Products notice');
+
+    // -------------------------------------------------------------------------
+    // 16. Verify Zero Unexpected Network Leakage, Zero CSP Violations & Zero Page Errors
     // -------------------------------------------------------------------------
     assert.equal(cspViolations.length, 0, `CSP violations detected: ${cspViolations.join(', ')}`);
     assert.equal(pageErrors.length, 0, `Page errors detected: ${pageErrors.join(', ')}`);
+    const unexpectedExternalRequests = externalRequests.filter((u) => {
+      try {
+        const parsed = new URL(u);
+        const isPublicMarketplaceCatalogRead =
+          parsed.hostname.endsWith('.supabase.co') &&
+          parsed.pathname === '/rest/v1/marketplace_items';
+        return !isPublicMarketplaceCatalogRead;
+      } catch {
+        return true;
+      }
+    });
     assert.equal(
-      externalRequests.length,
+      unexpectedExternalRequests.length,
       0,
-      `External network requests detected: ${externalRequests.join(', ')}`
+      `Unexpected external network requests detected: ${unexpectedExternalRequests.join(', ')}`
     );
 
     const sensitiveTokens = [
@@ -595,9 +693,9 @@ async function runBrowserE2E() {
     }
 
     console.log(
-      `✓ [Network & Security Audit] Inspected ${allRequestUrls.length} browser requests: 0 external requests, 0 sensitive payload leaks, 0 CSP violations, 0 page errors`
+      `✓ [Network & Security Audit] Inspected ${allRequestUrls.length} browser requests (${externalRequests.length} read-only Supabase marketplace catalog GETs, 0 unexpected external requests, 0 sensitive payload leaks, 0 CSP violations, 0 page errors)`
     );
-    console.log('\nAll 14 end-to-end headless Chromium browser verification checks passed!');
+    console.log('\nAll 16 end-to-end headless Chromium browser verification checks passed!');
   } finally {
     await browser.close();
     server.close();
